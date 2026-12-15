@@ -1,8 +1,8 @@
-import { ExternalLink } from 'lucide-react'
+import { BookOpen, ExternalLink } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { Check, Tally } from '../components/ui'
-import { BOOKS, PRIORITY_LABEL } from '../data/books'
+import { BOOKS, BOOKS_FOLDER, PRIORITY_LABEL } from '../data/books'
 import { subjectById } from '../data/subjects'
 import type { ChapterPriority } from '../data/types'
 import { toggleChapter, useStore } from '../store'
@@ -52,6 +52,9 @@ export default function Books() {
         </p>
         <p style={{ maxWidth: '66ch' }}>{book.why}</p>
         {book.note && <p className="small muted" style={{ maxWidth: '66ch' }}>{book.note}</p>}
+        <a className="btn primary book-open" href={book.copy ?? BOOKS_FOLDER} target="_blank" rel="noreferrer">
+          <BookOpen size={16} /> {book.copy ? 'Open the book' : 'Open the books folder'}
+        </a>
         <div style={{ display: 'flex', alignItems: 'flex-end', gap: 14, marginTop: 6 }}>
           <Tally total={readable.length} done={readCount} size="lg" />
           <span className="small muted">

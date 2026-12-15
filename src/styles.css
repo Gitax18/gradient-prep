@@ -1801,3 +1801,5 @@ select.field {
     font-size: 24px;
   }
 }
+
+.book-open { align-self: flex-start; margin-top: 4px; text-decoration: none; }

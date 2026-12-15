@@ -54,6 +54,8 @@ export interface Book {
   authors: string
   edition: string
   url: string
+  /** Direct link to your own copy (e.g. a Google Drive file) */
+  copy?: string
   why: string
   note?: string
   chapters: Chapter[]

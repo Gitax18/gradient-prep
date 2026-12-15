@@ -8,6 +8,9 @@ export const PRIORITY_LABEL: Record<ChapterPriority, string> = {
   skip: 'Skip for now',
 }
 
+/** Google Drive folder with the PDFs of these books */
+export const BOOKS_FOLDER = 'https://drive.google.com/drive/folders/1vhpeiIy8VjOouabEA5cpbg5VcloBAg5c'
+
 export const BOOKS: Book[] = [
   {
     id: 'aie',
