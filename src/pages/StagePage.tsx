@@ -2,7 +2,8 @@ import { Link, useParams } from 'react-router-dom'
 import { PageBar, TopicRow } from '../components/nav'
 import { useStageProgress } from '../components/SubjectWidget'
 import { ResourceLink, Tally } from '../components/ui'
-import { roadmapOfStage, stageById, stageTopics, type Roadmap, type Stage } from '../data/roadmap'
+import { roadmapOfStage, stageById, stageLabel, stageTopics, type Roadmap, type Stage } from '../data/roadmap'
+import { fmtLong } from '../lib/date'
 
 export default function StagePage() {
   const { id = '' } = useParams()
@@ -27,14 +28,20 @@ function StageView({ stage, roadmap }: { stage: Stage; roadmap: Roadmap }) {
   const prev = stages[i - 1]
   const after = stages[i + 1]
   const unit = roadmap.unit
+  const label = stageLabel(roadmap, i, stage)
+  const dated = stages.filter((s) => s.date).length
 
   return (
     <div className="page">
-      <PageBar back={`/learn?r=${roadmap.id}`} backLabel={roadmap.title} title={`${unit} ${i + 1}`} right={<span className="tiny muted">{done}/{total}</span>} />
+      <PageBar back={`/learn?r=${roadmap.id}`} backLabel={roadmap.title} title={label} right={<span className="tiny muted">{done}/{total}</span>} />
 
       <header className="page-head">
         <p className="hero-kicker">
-          {roadmap.title}: {unit.toLowerCase()} {i + 1} of {stages.length}
+          {stage.date
+            ? `${roadmap.title}: day ${i + 1} of ${dated}, ${fmtLong(stage.date)}`
+            : unit === 'Day'
+              ? `${roadmap.title}: after the interview`
+              : `${roadmap.title}: ${unit.toLowerCase()} ${i + 1} of ${stages.length}`}
         </p>
         <h1>{stage.title}</h1>
         <p>{stage.why}</p>
@@ -64,7 +71,7 @@ function StageView({ stage, roadmap }: { stage: Stage; roadmap: Roadmap }) {
       </section>
 
       <div className="note-box" style={{ borderColor: 'var(--marker)' }}>
-        <strong>Build this to finish the {unit.toLowerCase()}</strong>
+        <strong>{stage.date ? 'Output by tonight' : `Build this to finish the ${unit.toLowerCase()}`}</strong>
         <span className="small">{stage.build}</span>
       </div>
 
@@ -82,9 +89,7 @@ function StageView({ stage, roadmap }: { stage: Stage; roadmap: Roadmap }) {
       <nav className="pager" aria-label={`Other ${unit.toLowerCase()}s`}>
         {prev ? (
           <Link to={`/r/${prev.id}`} className="pager-link">
-            <span className="tiny muted">
-              {unit} {i}
-            </span>
+            <span className="tiny muted">{stageLabel(roadmap, i - 1, prev)}</span>
             {prev.title}
           </Link>
         ) : (
@@ -92,9 +97,7 @@ function StageView({ stage, roadmap }: { stage: Stage; roadmap: Roadmap }) {
         )}
         {after && (
           <Link to={`/r/${after.id}`} className="pager-link next">
-            <span className="tiny muted">
-              {unit} {i + 2}
-            </span>
+            <span className="tiny muted">{stageLabel(roadmap, i + 1, after)}</span>
             {after.title}
           </Link>
         )}

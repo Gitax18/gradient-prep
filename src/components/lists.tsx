@@ -1,4 +1,5 @@
 import { ROADMAPS, roadmapTopics, type Roadmap, type RoadmapId, type Stage } from '../data/roadmap'
+import { fmtDay, todayISO } from '../lib/date'
 import { SUBJECTS } from '../data/subjects'
 import type { Subject } from '../data/types'
 import { useStore } from '../store'
@@ -31,10 +32,19 @@ export function SubjectLedger({ focusIds }: { focusIds: string[] }) {
   )
 }
 
-function StageRow({ stage, index, current }: { stage: Stage; index: number; current: boolean }) {
+function StageRow({ stage, index, current, flag = 'You are here' }: { stage: Stage; index: number; current: boolean; flag?: string }) {
   const { done, total, next } = useStageProgress(stage)
   return (
-    <LedgerRow to={`/r/${stage.id}`} index={index} title={stage.title} next={next?.title} done={done} total={total} flag={current ? 'You are here' : undefined} />
+    <LedgerRow
+      to={`/r/${stage.id}`}
+      index={stage.date || !stage.title.startsWith('After') ? index : undefined}
+      title={stage.title}
+      meta={stage.date ? fmtDay(stage.date) : undefined}
+      next={next?.title}
+      done={done}
+      total={total}
+      flag={current ? flag : undefined}
+    />
   )
 }
 
@@ -45,11 +55,15 @@ function useCurrentStageId(stages: Stage[]) {
 }
 
 export function StageLedger({ stages }: { stages: Stage[] }) {
-  const currentId = useCurrentStageId(stages)
+  const firstOpen = useCurrentStageId(stages)
+  const today = todayISO()
+  // On a dated sprint, mark today's day; elsewhere, the first stage with work left.
+  const dated = stages.some((s) => s.date)
+  const currentId = dated ? stages.find((s) => s.date === today)?.id : firstOpen
   return (
     <div className="ledger">
       {stages.map((s, i) => (
-        <StageRow key={s.id} stage={s} index={i + 1} current={s.id === currentId} />
+        <StageRow key={s.id} stage={s} index={i + 1} current={s.id === currentId} flag={dated ? 'Today' : undefined} />
       ))}
     </div>
   )
@@ -64,7 +78,7 @@ function useRoadmapProgress(r: Roadmap) {
 function RoadmapCard({ r, selected, onSelect }: { r: Roadmap; selected: boolean; onSelect: (id: RoadmapId) => void }) {
   const { done, total } = useRoadmapProgress(r)
   const pct = total ? Math.round((done / total) * 100) : 0
-  const count = r.stages ? `${r.stages.length} ${r.unit.toLowerCase()}s` : `${SUBJECTS.length} subjects`
+  const count = r.unit === 'Day' ? `${r.stages!.filter((s) => s.date).length} days` : r.stages ? `${r.stages.length} ${r.unit.toLowerCase()}s` : `${SUBJECTS.length} subjects`
   return (
     <button className="roadmap-card" aria-pressed={selected} onClick={() => onSelect(r.id)}>
       <span className="roadmap-title">{r.title}</span>

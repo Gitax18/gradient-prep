@@ -11,7 +11,7 @@ export interface Task {
 }
 
 export type Theme = 'system' | 'light' | 'dark'
-export type Track = 'eval' | 'general'
+export type Track = 'general' | 'eval' | 'safety'
 
 export interface AppState {
   version: 1
@@ -34,7 +34,7 @@ export const initialState = (): AppState => ({
   chapters: {},
   tasks: {},
   filledWeeks: [],
-  settings: { theme: 'system', dsaDaily: true, track: 'eval', showGuide: true },
+  settings: { theme: 'system', dsaDaily: true, track: 'general', showGuide: true },
 })
 
 function load(): AppState {

@@ -1,5 +1,6 @@
 import { PLAN_MONTHS, PLAN_WEEKS } from '../data/plan'
 import { STAGES, stageTopics } from '../data/roadmap'
+import { SAFETY_INTERVIEW, SAFETY_STAGES } from '../data/tracks/safety'
 import { SUBJECTS } from '../data/subjects'
 import { addTask, getState, setState, type Task } from '../store'
 import { fromISO, inRange, todayISO, weekDays } from './date'
@@ -31,6 +32,18 @@ function evalPlanForDay(iso: string): Draft[] {
     }
   }
   return out
+}
+
+/** Safety sprint: each topic of the day, plus the day's output. */
+function safetyPlanForDay(day: string): Draft[] {
+  if (day === SAFETY_INTERVIEW) return [{ title: 'AI safety interview: revise your one-page sheet, then rest', minutes: 60, source: 'plan' }]
+  const stage = SAFETY_STAGES.find((s) => s.date === day)
+  if (!stage) return []
+  const tag = stage.title.split(' · ')[0]
+  return [
+    ...stageTopics(stage).map((t) => ({ title: `${tag} · ${t.title}`, minutes: 90, topicId: t.id, source: 'plan' as const })),
+    { title: `${tag} · Output: ${stage.build}`, minutes: 120, source: 'plan' as const },
+  ]
 }
 
 /** The next unfinished roadmap topics, in stage order, that are not already planned. */
@@ -74,6 +87,8 @@ export function fillWeekFromPlan(weekStartISO: string): number {
       } else {
         drafts.push({ title: 'Weekly review: update progress, plan next week', minutes: 45, source: 'plan' })
       }
+    } else if (settings.track === 'safety') {
+      drafts = safetyPlanForDay(day)
     } else {
       drafts = evalPlanForDay(day)
     }

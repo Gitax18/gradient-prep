@@ -73,6 +73,8 @@ export interface Stage {
   topicIds: string[]
   build: string
   resources?: Resource[]
+  /** Sprint days only: the date this stage is scheduled for */
+  date?: string
 }
 
 /** Shorthand used by the roadmap data files. */

@@ -7,19 +7,15 @@ Created by Gitanshu Sankhla.
 
 ## What's inside
 
-Two plans share the same topics and progress — switch between them on Today, Learn or Settings:
+Five roadmaps on the Learn tab. Every topic opens on its own page with picked resources, interview questions, quick searches, your own links and notes.
 
-- **Eval interview** — dated plan around the AI evaluation engineer interview (28 Dec 2026), intern recruiting (mid-Feb 2027) and placements (Aug 2027).
-- **AI engineering** — a self-paced roadmap of 14 stages, from programming foundations to portfolio and interviews, with no deadlines.
+- **AI engineering**: self-paced, from zero (no Python assumed) to AI engineer, 17 stages.
+- **System design**: 9 steps from networking basics to designing ChatGPT, with low-level design and questions from public interview reports.
+- **AWS**: 10 steps from a safe account to certifications and deployed projects.
+- **AI eval interview**: dated sprint and plan for an AI evaluation engineer interview on 28 Dec 2026.
+- **AI safety interview**: 12-day sprint for an AI safety engineer interview on 28 Dec 2026 (OWASP LLM Top 10 2026, MITRE ATLAS, Llama Guard, NeMo Guardrails, garak, PyRIT).
 
-
-- **Today** — the current sprint day or phase, today's plan, subject widgets with progress meters, and deadline countdowns.
-- **Learn** — 13 subjects (eval plan) or 14 stages (AI engineering), 148 topics. Every topic opens on its own page with previous/next navigation and a sticky Mark done bar. Each topic has verified resources (blogs, YouTube, Udemy, docs), one-tap searches on YouTube, Udemy, blogs and GitHub, your own saved links, notes, and an "add to week plan" button. Search across every topic.
-- **Books** — chapter-by-chapter reading guide for *AI Engineering* (Chip Huyen), *Designing Data-Intensive Applications* (2nd ed.) and *Database System Concepts* (7th ed.), with priorities and what to focus on.
-- **Week** — a weekly planner that can fill itself from the roadmap, with time estimates and move-to-next-day.
-- **Settings** — theme, daily DSA hour, backup export/import, and reset everything.
-
-No backend. All progress lives in the browser's `localStorage` (key `gradient-prep:v1`). Works offline once loaded.
+Also: Today (your next topic and today's tasks), Week planner, Books index (which chapters to read), Settings with backup, import and reset. Everything is stored in the browser; there is no backend.
 
 ## Run locally
 

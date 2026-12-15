@@ -74,6 +74,12 @@ function Shell() {
             {stage.stage.title}, {stage.done} of {stage.total} done
           </div>
         )}
+        {track === 'safety' && today <= '2026-12-28' && (
+          <div className="sidebar-foot">
+            <strong>{daysBetween(today, '2026-12-28') === 0 ? 'Today' : `${daysBetween(today, '2026-12-28')} days`}</strong>
+            until the AI safety interview
+          </div>
+        )}
         {track === 'eval' && next && (
           <div className="sidebar-foot">
             <strong>{daysBetween(today, next.date) === 0 ? 'Today' : `${daysBetween(today, next.date)} days`}</strong>

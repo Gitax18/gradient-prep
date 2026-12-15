@@ -8,12 +8,14 @@ import { SUBJECTS } from '../data/subjects'
 import { addDays, fmtDay, fmtDow, inRange, todayISO, weekDays, weekStart } from '../lib/date'
 import { fillWeekFromPlan } from '../lib/planner'
 import { useStore, type Task } from '../store'
+import { SAFETY_STAGES } from '../data/tracks/safety'
 
 const sprint = SUBJECTS.find((s) => s.id === 'sprint')!
 
 function weekFocus(start: string, track: string): string | null {
   if (track === 'general') return null
   const end = addDays(start, 6)
+  if (track === 'safety') return start <= '2026-12-28' && end >= '2026-12-16' ? 'AI safety sprint, interview on Mon 28 Dec' : null
   if (start <= '2026-12-28' && end >= '2026-12-16') return 'Eval interview sprint, interview on Mon 28 Dec'
   const w = PLAN_WEEKS.find((x) => inRange(start, x.start, x.end) || inRange(end, x.start, x.end))
   if (w) return `${w.label}: ${w.deliverable}`
@@ -108,7 +110,7 @@ export default function Week() {
             toast(n ? `Added ${n} tasks` : 'Nothing new to add for the rest of this week')
           }}
         >
-          <CalendarPlus size={16} /> {track === 'general' ? 'Add next roadmap topics' : 'Add the eval plan’s tasks'}
+          <CalendarPlus size={16} /> {track === 'general' ? 'Add next roadmap topics' : track === 'safety' ? 'Add the safety sprint’s tasks' : 'Add the eval plan’s tasks'}
         </button>
       </div>
 
@@ -151,7 +153,8 @@ export default function Week() {
 function DayBlock({ date, today }: { date: string; today: string }) {
   const list = useStore((s) => s.tasks[date] ?? EMPTY)
   const mins = list.reduce((a, t) => a + (t.minutes ?? 0), 0)
-  const sprintDay = sprint.topics.find((t) => t.date === date)
+  const track = useStore((s) => s.settings.track)
+  const sprintDay = track === 'safety' ? SAFETY_STAGES.find((s) => s.date === date) : track === 'eval' ? sprint.topics.find((t) => t.date === date) : undefined
   return (
     <section className={`day${date === today ? ' today' : ''}`} aria-label={`${fmtDow(date)} ${fmtDay(date)}`}>
       <div className="day-label">

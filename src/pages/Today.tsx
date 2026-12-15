@@ -7,7 +7,9 @@ import { X } from 'lucide-react'
 import { TaskList } from '../components/TaskList'
 import { Check, Tally, toast } from '../components/ui'
 import { MILESTONES, PHASES } from '../data/plan'
-import { roadmapById, roadmapTopics, STAGES, type RoadmapId } from '../data/roadmap'
+import { roadmapById, roadmapTopics, stageTopics, STAGES, type RoadmapId } from '../data/roadmap'
+import { SAFETY_INTERVIEW, SAFETY_STAGES } from '../data/tracks/safety'
+import { TopicRow } from '../components/nav'
 import { SUBJECTS } from '../data/subjects'
 import { daysBetween, fmtDay, fmtDow, fmtLong, inRange, todayISO, weekStart } from '../lib/date'
 import { fillWeekFromPlan } from '../lib/planner'
@@ -37,7 +39,7 @@ export default function Today() {
 
       <Guide />
 
-      {track === 'eval' ? <EvalHero today={today} /> : <RoadmapHero />}
+      {track === 'eval' ? <EvalHero today={today} /> : track === 'safety' ? <SafetyHero today={today} /> : <RoadmapHero />}
 
       <section className="section">
         <div className="section-head">
@@ -50,7 +52,9 @@ export default function Today() {
         {!hasTasks && (
           <div className="empty">
             <p className="small">
-              {track === 'eval' ? 'Nothing planned for today. Add the eval plan’s tasks for this week, then adjust them.' : 'Nothing planned for today. Add your next roadmap topics to this week, then adjust them.'}
+              {track === 'general'
+                ? 'Nothing planned for today. Add your next roadmap topics to this week, then adjust them.'
+                : 'Nothing planned for today. Add this week’s sprint tasks, then adjust them.'}
             </p>
             <button
               className="btn primary"
@@ -96,6 +100,16 @@ export default function Today() {
             </div>
           </section>
         </>
+      ) : track === 'safety' ? (
+        <section className="section">
+          <div className="section-head">
+            <h2>Sprint days</h2>
+            <Link to="/learn?r=safety" className="small">
+              Open in Learn
+            </Link>
+          </div>
+          <StageLedger stages={SAFETY_STAGES} />
+        </section>
       ) : (
         <RoadmapStages />
       )}
@@ -111,6 +125,55 @@ export default function Today() {
         </div>
       </section>
     </div>
+  )
+}
+
+function SafetyHero({ today }: { today: string }) {
+  const idx = SAFETY_STAGES.findIndex((s) => s.date === today)
+  const before = today < SAFETY_STAGES[0].date!
+  const left = daysBetween(today, SAFETY_INTERVIEW)
+  if (today === SAFETY_INTERVIEW) {
+    return (
+      <section className="hero">
+        <p className="hero-kicker">AI safety engineer interview</p>
+        <h1>Interview day.</h1>
+        <p className="detail">Read your one-page revision sheet, then stop studying. Walk in with your threat model, your three findings and your two STAR stories ready.</p>
+      </section>
+    )
+  }
+  if (idx < 0) {
+    const after = SAFETY_STAGES[SAFETY_STAGES.length - 1]
+    return (
+      <section className="hero">
+        <p className="hero-kicker">AI safety sprint</p>
+        <h1>{before ? 'The sprint starts on 16 Dec.' : 'The sprint is over.'}</h1>
+        <p className="detail">{before ? 'Open day 1 to see what is coming.' : 'Keep going with what comes after the interview, or switch your plan to AI engineering.'}</p>
+        <div className="hero-actions">
+          <Link className="btn primary" to={`/r/${before ? SAFETY_STAGES[0].id : after.id}`}>
+            {before ? 'Open day 1' : 'After the interview'}
+          </Link>
+        </div>
+      </section>
+    )
+  }
+  const stage = SAFETY_STAGES[idx]
+  return (
+    <section className="hero">
+      <p className="hero-kicker">
+        Safety sprint day {idx + 1} of 12, {left} days to the interview
+      </p>
+      <h1>{stage.title.split(' · ')[1] ?? stage.title}</h1>
+      <p className="detail">{stage.why}</p>
+      <div className="topic-list" style={{ marginTop: 12 }}>
+        {stageTopics(stage).map((t, n) => (
+          <TopicRow key={t.id} topic={t} from={`r-${stage.id}`} index={n + 1} />
+        ))}
+      </div>
+      <div className="note-box" style={{ borderColor: 'var(--marker)', marginTop: 14 }}>
+        <strong>Output by tonight</strong>
+        <span className="small">{stage.build}</span>
+      </div>
+    </section>
   )
 }
 
@@ -136,13 +199,13 @@ function Guide() {
       </div>
       <ol className="guide-steps">
         <li>
-          <strong>Pick a plan above.</strong> <em>AI engineering</em> starts from zero and has no deadlines. <em>Eval interview</em> is a dated plan for one specific interview.
+          <strong>Pick a plan above.</strong> <em>AI engineering</em> starts from zero and has no deadlines. <em>Eval sprint</em> and <em>Safety sprint</em> are day-by-day plans for two interviews on 28 Dec.
         </li>
         <li>
           <strong>Today</strong> shows your next topic and today's tasks. Tap <em>Plan this week</em> to fill your week automatically.
         </li>
         <li>
-          <strong>Learn</strong> has four roadmaps: AI engineering, System design, AWS and the eval plan. Open any topic for what to study, links, interview questions and notes.
+          <strong>Learn</strong> has five roadmaps: AI engineering, System design, AWS and the two interview sprints. Open any topic for what to study, links, interview questions and notes.
         </li>
         <li>
           <strong>Week</strong> is your planner: add, move and tick off tasks. <strong>Books</strong> tells you which chapters are worth reading.

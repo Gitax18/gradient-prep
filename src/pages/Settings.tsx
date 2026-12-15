@@ -59,7 +59,7 @@ export default function Settings() {
           <div className="setting">
             <div className="grow">
               <div style={{ fontWeight: 600 }}>Main plan</div>
-              <div className="small muted">Decides what Today shows and what Plan this week adds. AI engineering is self-paced from zero; Eval interview is a dated plan for one interview. System design and AWS are always in Learn.</div>
+              <div className="small muted">Decides what Today shows and what Plan this week adds. AI engineering is self-paced from zero; the Eval and Safety sprints are day-by-day plans for interviews on 28 Dec. System design and AWS are always in Learn.</div>
             </div>
             <TrackSwitch />
           </div>

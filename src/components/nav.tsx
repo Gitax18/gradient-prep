@@ -7,8 +7,9 @@ import { setSettings, toggleTopic, useStore, type Track } from '../store'
 import { Check, Tally } from './ui'
 
 export const TRACKS: { id: Track; label: string; hint: string }[] = [
-  { id: 'eval', label: 'Eval interview', hint: 'A dated plan for an AI evaluation engineer interview on 28 Dec, then internships and placements.' },
   { id: 'general', label: 'AI engineering', hint: 'A self-paced roadmap from zero to AI engineer, with no deadlines. Best if you are starting out.' },
+  { id: 'eval', label: 'Eval sprint', hint: 'A dated plan for an AI evaluation engineer interview on 28 Dec, then internships and placements.' },
+  { id: 'safety', label: 'Safety sprint', hint: 'A 12-day plan for an AI safety engineer interview on 28 Dec: LLM attacks, OWASP, MITRE ATLAS, guardrails and reports.' },
 ]
 
 export function TrackSwitch({ explain = false }: { explain?: boolean }) {

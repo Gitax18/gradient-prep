@@ -20,6 +20,13 @@ export function Logo({ size = 28 }: { size?: number }) {
 }
 
 export function Tally({ total, done, size }: { total: number; done: number; size?: 'lg' }) {
+  if (total > 16) {
+    return (
+      <span className={`tally-meter${size === 'lg' ? ' lg' : ''}`} role="img" aria-label={`${done} of ${total} done`}>
+        <span style={{ width: `${total ? (done / total) * 100 : 0}%` }} />
+      </span>
+    )
+  }
   return (
     <div className={`tally${size === 'lg' ? ' lg' : ''}`} role="img" aria-label={`${done} of ${total} done`}>
       {Array.from({ length: total }, (_, i) => (
