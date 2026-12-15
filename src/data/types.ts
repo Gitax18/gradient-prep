@@ -56,6 +56,8 @@ export interface Book {
   url: string
   /** Direct link to your own copy (e.g. a Google Drive file) */
   copy?: string
+  /** The book is in the shared Drive books folder */
+  inDrive?: boolean
   why: string
   note?: string
   chapters: Chapter[]
