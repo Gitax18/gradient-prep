@@ -1,0 +1,166 @@
+import { Download, Upload } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { Modal, toast } from '../components/ui'
+import { exportData, importData, resetEverything, setSettings, storageBytes, useStore, type Theme } from '../store'
+
+interface InstallEvent extends Event {
+  prompt: () => Promise<void>
+}
+
+const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`
+
+export default function Settings() {
+  const settings = useStore((s) => s.settings)
+  const counts = {
+    topics: useStore((s) => Object.values(s.topics).filter((t) => t.done).length),
+    tasks: useStore((s) => Object.values(s.tasks).reduce((a, l) => a + l.length, 0)),
+    notes: useStore((s) => Object.values(s.notes).filter(Boolean).length),
+  }
+  const [confirm, setConfirm] = useState(false)
+  const [installEvt, setInstallEvt] = useState<InstallEvent | null>(null)
+  const fileRef = useRef<HTMLInputElement>(null)
+
+  useEffect(() => {
+    const on = (e: Event) => {
+      e.preventDefault()
+      setInstallEvt(e as InstallEvent)
+    }
+    window.addEventListener('beforeinstallprompt', on)
+    return () => window.removeEventListener('beforeinstallprompt', on)
+  }, [])
+
+  const download = () => {
+    const blob = new Blob([exportData()], { type: 'application/json' })
+    const a = document.createElement('a')
+    a.href = URL.createObjectURL(blob)
+    a.download = `gradient-backup-${new Date().toISOString().slice(0, 10)}.json`
+    a.click()
+    URL.revokeObjectURL(a.href)
+    toast('Backup downloaded')
+  }
+
+  const onImport = async (file: File | undefined) => {
+    if (!file) return
+    const err = importData(await file.text())
+    toast(err ?? 'Backup restored')
+    if (fileRef.current) fileRef.current.value = ''
+  }
+
+  return (
+    <div className="page">
+      <header className="page-head">
+        <h1>Settings</h1>
+        <p className="muted">Everything is stored in this browser only. Nothing is sent to a server.</p>
+      </header>
+
+      <section className="section">
+        <div>
+          <div className="setting">
+            <div className="grow">
+              <div style={{ fontWeight: 600 }}>Theme</div>
+              <div className="small muted">System follows your device setting.</div>
+            </div>
+            <div className="chips" role="group" aria-label="Theme">
+              {(['system', 'light', 'dark'] as Theme[]).map((t) => (
+                <button key={t} className="chip" aria-pressed={settings.theme === t} onClick={() => setSettings({ theme: t })}>
+                  {t[0].toUpperCase() + t.slice(1)}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="setting">
+            <div className="grow">
+              <div style={{ fontWeight: 600 }} id="dsa-label">
+                Daily DSA hour
+              </div>
+              <div className="small muted">Adds "DSA in Python · 1 h" to every day when you fill a week from the roadmap.</div>
+            </div>
+            <button
+              className="switch"
+              role="switch"
+              aria-checked={settings.dsaDaily}
+              aria-labelledby="dsa-label"
+              onClick={() => setSettings({ dsaDaily: !settings.dsaDaily })}
+            />
+          </div>
+
+          <div className="setting">
+            <div className="grow">
+              <div style={{ fontWeight: 600 }}>Install the app</div>
+              <div className="small muted">
+                {installEvt
+                  ? 'Add Gradient to your home screen or dock. It works offline.'
+                  : 'On iPhone: Share, then Add to Home Screen. On Mac Safari: File, then Add to Dock. In Chrome: the install icon in the address bar.'}
+              </div>
+            </div>
+            {installEvt && (
+              <button
+                className="btn primary"
+                onClick={async () => {
+                  await installEvt.prompt()
+                  setInstallEvt(null)
+                }}
+              >
+                Install
+              </button>
+            )}
+          </div>
+
+          <div className="setting">
+            <div className="grow">
+              <div style={{ fontWeight: 600 }}>Backup</div>
+              <div className="small muted">
+                {plural(counts.topics, 'topic')} done, {plural(counts.tasks, 'task')}, {plural(counts.notes, 'note')} · {(storageBytes() / 1024).toFixed(1)} KB. Export before clearing browser data or switching devices.
+              </div>
+            </div>
+            <div className="chips">
+              <button className="btn" onClick={download}>
+                <Download size={16} /> Export
+              </button>
+              <button className="btn" onClick={() => fileRef.current?.click()}>
+                <Upload size={16} /> Import
+              </button>
+              <input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={(e) => onImport(e.target.files?.[0])} />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="danger-zone">
+        <h3>Reset everything</h3>
+        <p className="small">Deletes your progress, notes, saved links, chapter checks and week plans from this browser. The roadmap content stays.</p>
+        <button className="btn danger" onClick={() => setConfirm(true)}>
+          Reset everything
+        </button>
+      </section>
+
+      <p className="footer-credit">
+        Created by Gitanshu Sankhla · Gradient v1.0 · Resource links checked in Dec 2026
+      </p>
+
+      {confirm && (
+        <Modal title="Reset everything?" onClose={() => setConfirm(false)}>
+          <p>
+            This permanently deletes {plural(counts.topics, 'completed topic')}, {plural(counts.tasks, 'task')} and {plural(counts.notes, 'note')} on this device, plus saved links and chapter checks. Export a backup first if you might want them back.
+          </p>
+          <div className="modal-actions">
+            <button className="btn" onClick={() => setConfirm(false)} autoFocus>
+              Keep my data
+            </button>
+            <button
+              className="btn danger"
+              onClick={() => {
+                resetEverything()
+                setConfirm(false)
+                toast('Everything was reset')
+              }}
+            >
+              Reset everything
+            </button>
+          </div>
+        </Modal>
+      )}
+    </div>
+  )
+}
