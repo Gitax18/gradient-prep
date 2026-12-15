@@ -1,4 +1,5 @@
 import { PLAN_MONTHS, PLAN_WEEKS } from '../data/plan'
+import { STAGES, stageTopics } from '../data/roadmap'
 import { SUBJECTS } from '../data/subjects'
 import { addTask, getState, setState, type Task } from '../store'
 import { fromISO, inRange, todayISO, weekDays } from './date'
@@ -7,8 +8,8 @@ const sprint = SUBJECTS.find((s) => s.id === 'sprint')!
 
 type Draft = Omit<Task, 'id' | 'done'>
 
-/** Roadmap tasks for one calendar day. */
-export function planForDay(iso: string, dsaDaily: boolean): Draft[] {
+/** Eval-plan tasks for one calendar day. */
+function evalPlanForDay(iso: string): Draft[] {
   const out: Draft[] = []
   const dow = (fromISO(iso).getDay() + 6) % 7 // 0 = Monday
 
@@ -29,19 +30,56 @@ export function planForDay(iso: string, dsaDaily: boolean): Draft[] {
       else out.push({ title: 'Weekly review: update statuses, plan next week', minutes: 45, source: 'plan' })
     }
   }
-
-  if (dsaDaily && iso !== '2026-12-28') out.push({ title: 'DSA in Python', minutes: 60, source: 'plan' })
   return out
 }
 
-/** Adds roadmap tasks for today and later days of the week, skipping any that already exist. Returns count added. */
+/** The next unfinished roadmap topics, in stage order, that are not already planned. */
+export function nextRoadmapTopics(n: number) {
+  const { topics, tasks } = getState()
+  const planned = new Set(Object.values(tasks).flatMap((l) => l.filter((t) => !t.done && t.topicId).map((t) => t.topicId!)))
+  const out = []
+  for (const stage of STAGES) {
+    for (const t of stageTopics(stage)) {
+      if (topics[t.id]?.done || planned.has(t.id)) continue
+      out.push({ topic: t, stage })
+      if (out.length >= n) return out
+    }
+  }
+  return out
+}
+
+/** Adds plan tasks for today and later days of the week, skipping any that already exist. Returns count added. */
 export function fillWeekFromPlan(weekStartISO: string): number {
   const { tasks, settings } = getState()
-  let added = 0
   const today = todayISO()
-  for (const day of weekDays(weekStartISO).filter((d) => d >= today)) {
+  const days = weekDays(weekStartISO).filter((d) => d >= today)
+  let added = 0
+
+  const general = settings.track === 'general'
+  const weekdays = days.filter((d) => (fromISO(d).getDay() + 6) % 7 < 5)
+  const queue = general ? nextRoadmapTopics(weekdays.length) : []
+  const buildStage = queue[0]?.stage ?? STAGES[STAGES.length - 1]
+
+  for (const day of days) {
+    const dow = (fromISO(day).getDay() + 6) % 7
     const existing = new Set((tasks[day] ?? []).map((t) => t.title))
-    for (const draft of planForDay(day, settings.dsaDaily)) {
+    let drafts: Draft[]
+    if (general) {
+      drafts = []
+      if (dow < 5) {
+        const next = queue.shift()
+        if (next) drafts.push({ title: next.topic.title, minutes: 120, topicId: next.topic.id, source: 'plan' })
+      } else if (dow === 5) {
+        drafts.push({ title: `Build: ${buildStage.build}`, minutes: 240, source: 'plan' })
+      } else {
+        drafts.push({ title: 'Weekly review: update progress, plan next week', minutes: 45, source: 'plan' })
+      }
+    } else {
+      drafts = evalPlanForDay(day)
+    }
+    if (settings.dsaDaily && day !== '2026-12-28') drafts.push({ title: 'DSA in Python', minutes: 60, source: 'plan' })
+
+    for (const draft of drafts) {
       if (existing.has(draft.title)) continue
       addTask(day, draft)
       added++

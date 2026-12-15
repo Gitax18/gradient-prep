@@ -1,7 +1,7 @@
 import { ArrowRight, Trash2 } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
-import { ALL_TOPICS } from '../data/subjects'
+import { topicById } from '../data/roadmap'
 import { addDays } from '../lib/date'
 import { addTask, deleteTask, moveTask, updateTask, useStore, type Task } from '../store'
 import { Check, toast } from './ui'
@@ -28,7 +28,7 @@ export function TaskList({ date, compact }: { date: string; compact?: boolean })
 }
 
 function TaskRow({ date, task }: { date: string; task: Task }) {
-  const topic = task.topicId ? ALL_TOPICS.find((t) => t.id === task.topicId) : undefined
+  const topic = task.topicId ? topicById(task.topicId) : undefined
   return (
     <div className={`row${task.done ? ' is-done' : ''}`}>
       <Check on={task.done} onClick={() => updateTask(date, task.id, { done: !task.done })} label={`Mark "${task.title}" done`} />
@@ -39,7 +39,7 @@ function TaskRow({ date, task }: { date: string; task: Task }) {
           {topic && (
             <>
               {task.minutes ? ' · ' : ''}
-              <Link to={`/s/${topic.subjectId}?topic=${topic.id}`}>{topic.subjectShort} resources</Link>
+              <Link to={`/t/${topic.id}`}>Open topic</Link>
             </>
           )}
         </div>

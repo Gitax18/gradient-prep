@@ -34,7 +34,7 @@ export default function Books() {
         <p className="muted">Which chapters to read, in what order, and what to take from each. Tick a chapter when you finish it.</p>
       </header>
 
-      <div className="chips" role="group" aria-label="Choose a book">
+      <div className="chips scroll" role="group" aria-label="Choose a book">
         {BOOKS.map((b) => (
           <button key={b.id} className="chip" aria-pressed={b.id === book.id} onClick={() => setParams({ book: b.id })}>
             {b.title}
@@ -60,7 +60,7 @@ export default function Books() {
         </div>
       </section>
 
-      <div className="chips" role="group" aria-label="Filter by priority">
+      <div className="chips scroll" role="group" aria-label="Filter by priority">
         {FILTERS.map((f) => (
           <button key={f.id} className="chip" aria-pressed={filter === f.id} onClick={() => setFilter(f.id)}>
             {f.label}

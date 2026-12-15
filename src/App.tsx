@@ -1,22 +1,25 @@
-import { BookOpen, CalendarDays, LayoutGrid, Settings as SettingsIcon, Sun } from 'lucide-react'
+import { BookOpen, CalendarDays, GraduationCap, Settings as SettingsIcon, Sun } from 'lucide-react'
 import { useEffect } from 'react'
-import { BrowserRouter, Link, NavLink, Route, Routes, useLocation } from 'react-router-dom'
+import { BrowserRouter, Link, Navigate, NavLink, Route, Routes, useLocation } from 'react-router-dom'
 import { Logo, Toaster } from './components/ui'
 import { MILESTONES } from './data/plan'
 import { daysBetween, todayISO } from './lib/date'
 import Books from './pages/Books'
 import Settings from './pages/Settings'
 import SubjectPage from './pages/SubjectPage'
-import Subjects from './pages/Subjects'
+import Learn from './pages/Subjects'
+import StagePage from './pages/StagePage'
+import TopicPage from './pages/TopicPage'
 import Today from './pages/Today'
 import Week from './pages/Week'
+import { useCurrentStage } from './lib/progress'
 import { useStore } from './store'
 
 const NAV = [
   { to: '/', label: 'Today', icon: Sun, end: true },
-  { to: '/subjects', label: 'Subjects', icon: LayoutGrid, end: false },
-  { to: '/books', label: 'Books', icon: BookOpen, end: false },
+  { to: '/learn', label: 'Learn', icon: GraduationCap, end: false },
   { to: '/week', label: 'Week', icon: CalendarDays, end: false },
+  { to: '/books', label: 'Books', icon: BookOpen, end: false },
   { to: '/settings', label: 'Settings', icon: SettingsIcon, end: false },
 ]
 
@@ -47,7 +50,10 @@ function Shell() {
   useTheme()
   const today = todayISO()
   const next = MILESTONES.find((m) => m.date >= today)
-  const isSubject = useLocation().pathname.startsWith('/s/')
+  const track = useStore((s) => s.settings.track)
+  const stage = useCurrentStage()
+  const path = useLocation().pathname
+  const isSubject = /^\/(s|r|t)\//.test(path)
 
   return (
     <div className="shell">
@@ -57,12 +63,18 @@ function Shell() {
         </Link>
         <nav aria-label="Main">
           {NAV.map(({ to, label, icon: Icon, end }) => (
-            <NavLink key={to} to={to} end={end} className={({ isActive }) => (isActive || (to === '/subjects' && isSubject) ? 'active' : '')}>
+            <NavLink key={to} to={to} end={end} className={({ isActive }) => (isActive || (to === '/learn' && isSubject) ? 'active' : '')}>
               <Icon size={18} /> {label}
             </NavLink>
           ))}
         </nav>
-        {next && (
+        {track === 'general' && stage && (
+          <div className="sidebar-foot">
+            <strong>Stage {stage.index + 1}</strong>
+            {stage.stage.title}, {stage.done} of {stage.total} done
+          </div>
+        )}
+        {track === 'eval' && next && (
           <div className="sidebar-foot">
             <strong>{daysBetween(today, next.date) === 0 ? 'Today' : `${daysBetween(today, next.date)} days`}</strong>
             until {next.title}
@@ -73,8 +85,11 @@ function Shell() {
       <main className="main">
         <Routes>
           <Route path="/" element={<Today />} />
-          <Route path="/subjects" element={<Subjects />} />
+          <Route path="/learn" element={<Learn />} />
+          <Route path="/subjects" element={<Navigate to="/learn" replace />} />
           <Route path="/s/:id" element={<SubjectPage />} />
+          <Route path="/r/:id" element={<StagePage />} />
+          <Route path="/t/:id" element={<TopicPage />} />
           <Route path="/books" element={<Books />} />
           <Route path="/week" element={<Week />} />
           <Route path="/settings" element={<Settings />} />
@@ -84,7 +99,7 @@ function Shell() {
 
       <nav className="tabbar" aria-label="Main">
         {NAV.map(({ to, label, icon: Icon, end }) => (
-          <NavLink key={to} to={to} end={end} className={({ isActive }) => (isActive || (to === '/subjects' && isSubject) ? 'active' : '')}>
+          <NavLink key={to} to={to} end={end} className={({ isActive }) => (isActive || (to === '/learn' && isSubject) ? 'active' : '')}>
             <Icon size={21} />
             {label}
           </NavLink>

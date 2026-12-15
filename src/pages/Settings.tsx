@@ -1,5 +1,6 @@
 import { Download, Upload } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
+import { TrackSwitch } from '../components/nav'
 import { Modal, toast } from '../components/ui'
 import { exportData, importData, resetEverything, setSettings, storageBytes, useStore, type Theme } from '../store'
 
@@ -57,6 +58,14 @@ export default function Settings() {
         <div>
           <div className="setting">
             <div className="grow">
+              <div style={{ fontWeight: 600 }}>Plan</div>
+              <div className="small muted">The eval plan is dated around your interview, internships and placements. The AI engineering roadmap is self-paced. Progress is shared between them.</div>
+            </div>
+            <TrackSwitch />
+          </div>
+
+          <div className="setting">
+            <div className="grow">
               <div style={{ fontWeight: 600 }}>Theme</div>
               <div className="small muted">System follows your device setting.</div>
             </div>
@@ -74,7 +83,7 @@ export default function Settings() {
               <div style={{ fontWeight: 600 }} id="dsa-label">
                 Daily DSA hour
               </div>
-              <div className="small muted">Adds "DSA in Python · 1 h" to every day when you fill a week from the roadmap.</div>
+              <div className="small muted">Adds a 1-hour "DSA in Python" task to every day when you plan a week.</div>
             </div>
             <button
               className="switch"
