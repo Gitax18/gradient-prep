@@ -3,7 +3,7 @@ import { useState, type FormEvent } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { PageBar } from '../components/nav'
 import { ResourceLink, SearchLinks, toast } from '../components/ui'
-import { STAGES, stageById, stageTopics, topicById, type IndexedTopic } from '../data/roadmap'
+import { stageById, stageTopics, topicById, type IndexedTopic } from '../data/roadmap'
 import { subjectById } from '../data/subjects'
 import type { Resource, ResourceKind } from '../data/types'
 import { fmtLong, todayISO } from '../lib/date'
@@ -18,7 +18,7 @@ function useContext(topic: IndexedTopic) {
   const kind = from.slice(0, 1)
   const id = from.slice(2)
   if (kind === 'r') {
-    const stage = stageById(id) ?? STAGES.find((s) => s.topicIds.includes(topic.id))
+    const stage = stageById(id) ?? (topic.home.kind === 'extra' ? stageById(topic.home.id) : undefined)
     if (stage) {
       return { from: `r-${stage.id}`, back: `/r/${stage.id}`, label: stage.title, list: stageTopics(stage) }
     }
@@ -32,6 +32,8 @@ function useContext(topic: IndexedTopic) {
       list: subject.topics.map((t) => topicById(t.id)).filter((t): t is IndexedTopic => !!t),
     }
   }
+  const home = topic.home.kind === 'extra' ? stageById(topic.home.id) : undefined
+  if (home) return { from: `r-${home.id}`, back: `/r/${home.id}`, label: home.title, list: stageTopics(home) }
   return { from, back: '/learn', label: 'Learn', list: [topic] }
 }
 
@@ -77,9 +79,22 @@ function TopicView({ topic }: { topic: IndexedTopic }) {
         </div>
       )}
 
+      {topic.questions && topic.questions.length > 0 && (
+        <section className="section tight">
+          <h3>Interview questions</h3>
+          <p className="small muted">Practise answering these out loud. Where a company is named, the question comes from a public interview report.</p>
+          <ol className="q-list">
+            {topic.questions.map((q) => (
+              <li key={q}>{q}</li>
+            ))}
+          </ol>
+        </section>
+      )}
+
       {topic.resources && topic.resources.length > 0 && (
         <section className="section tight">
           <h3>Picked resources</h3>
+          <p className="small muted">Start here. These were checked by hand.</p>
           <div className="res-list">
             {topic.resources.map((r) => (
               <ResourceLink key={r.url} r={r} />
@@ -90,11 +105,13 @@ function TopicView({ topic }: { topic: IndexedTopic }) {
 
       <section className="section tight">
         <h3>Find more</h3>
+        <p className="small muted">Opens a search for this topic in a new tab.</p>
         <SearchLinks query={topic.query ?? topic.title} />
       </section>
 
       <section className="section tight">
         <h3>Your links</h3>
+        <p className="small muted">Save a video or article that helped you. Only you can see it; it stays on this device.</p>
         {links.length > 0 && (
           <div className="res-list">
             {links.map((l) => (
@@ -120,6 +137,7 @@ function TopicView({ topic }: { topic: IndexedTopic }) {
 
       <section className="section tight">
         <h3>Plan it</h3>
+        <p className="small muted">Add this topic to a day in your Week planner.</p>
         <PlanIt topic={topic} />
       </section>
 

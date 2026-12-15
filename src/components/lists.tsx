@@ -1,6 +1,7 @@
-import { STAGES, type Stage } from '../data/roadmap'
+import { ROADMAPS, roadmapTopics, type Roadmap, type RoadmapId, type Stage } from '../data/roadmap'
 import { SUBJECTS } from '../data/subjects'
 import type { Subject } from '../data/types'
+import { useStore } from '../store'
 import { LedgerRow } from './nav'
 import { useStageProgress, useSubjectProgress } from './SubjectWidget'
 
@@ -37,11 +38,53 @@ function StageRow({ stage, index, current }: { stage: Stage; index: number; curr
   )
 }
 
-export function StageLedger({ currentId }: { currentId?: string }) {
+/** First stage that still has unfinished topics. */
+function useCurrentStageId(stages: Stage[]) {
+  const done = useStore((s) => s.topics)
+  return stages.find((st) => st.topicIds.some((id) => !done[id]?.done))?.id
+}
+
+export function StageLedger({ stages }: { stages: Stage[] }) {
+  const currentId = useCurrentStageId(stages)
   return (
     <div className="ledger">
-      {STAGES.map((s, i) => (
+      {stages.map((s, i) => (
         <StageRow key={s.id} stage={s} index={i + 1} current={s.id === currentId} />
+      ))}
+    </div>
+  )
+}
+
+function useRoadmapProgress(r: Roadmap) {
+  const done = useStore((s) => s.topics)
+  const topics = roadmapTopics(r)
+  return { done: topics.filter((t) => done[t.id]?.done).length, total: topics.length }
+}
+
+function RoadmapCard({ r, selected, onSelect }: { r: Roadmap; selected: boolean; onSelect: (id: RoadmapId) => void }) {
+  const { done, total } = useRoadmapProgress(r)
+  const pct = total ? Math.round((done / total) * 100) : 0
+  const count = r.stages ? `${r.stages.length} ${r.unit.toLowerCase()}s` : `${SUBJECTS.length} subjects`
+  return (
+    <button className="roadmap-card" aria-pressed={selected} onClick={() => onSelect(r.id)}>
+      <span className="roadmap-title">{r.title}</span>
+      <span className="roadmap-blurb">{r.blurb}</span>
+      <span className="roadmap-meter" aria-hidden="true">
+        <span style={{ width: `${pct}%` }} />
+      </span>
+      <span className="roadmap-count">
+        {count} · {done}/{total} topics
+      </span>
+    </button>
+  )
+}
+
+/** The four roadmaps as selectable widgets. */
+export function RoadmapPicker({ selected, onSelect }: { selected: RoadmapId; onSelect: (id: RoadmapId) => void }) {
+  return (
+    <div className="roadmap-grid" role="group" aria-label="Choose a roadmap">
+      {ROADMAPS.map((r) => (
+        <RoadmapCard key={r.id} r={r} selected={r.id === selected} onSelect={onSelect} />
       ))}
     </div>
   )

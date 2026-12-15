@@ -3,15 +3,17 @@ import { useEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { StageLedger, SubjectLedger } from '../components/lists'
 import { TrackSwitch } from '../components/nav'
+import { X } from 'lucide-react'
 import { TaskList } from '../components/TaskList'
 import { Check, Tally, toast } from '../components/ui'
 import { MILESTONES, PHASES } from '../data/plan'
-import { STAGES } from '../data/roadmap'
+import { roadmapById, roadmapTopics, STAGES, type RoadmapId } from '../data/roadmap'
 import { SUBJECTS } from '../data/subjects'
 import { daysBetween, fmtDay, fmtDow, fmtLong, inRange, todayISO, weekStart } from '../lib/date'
 import { fillWeekFromPlan } from '../lib/planner'
 import { useCurrentStage } from '../lib/progress'
-import { toggleTopic, useStore } from '../store'
+import { setSettings, toggleTopic, useStore } from '../store'
+import { LedgerRow } from '../components/nav'
 
 const sprint = SUBJECTS.find((s) => s.id === 'sprint')!
 const INTERVIEW = '2026-12-28'
@@ -30,8 +32,10 @@ export default function Today() {
     <div className="page">
       <div className="today-top">
         <p className="eyebrow">{fmtLong(today)}</p>
-        <TrackSwitch />
+        <TrackSwitch explain />
       </div>
+
+      <Guide />
 
       {track === 'eval' ? <EvalHero today={today} /> : <RoadmapHero />}
 
@@ -42,6 +46,7 @@ export default function Today() {
             Whole week
           </Link>
         </div>
+        <p className="small muted section-hint">Tick tasks as you finish them. The arrow moves a task to tomorrow; add your own at the bottom.</p>
         {!hasTasks && (
           <div className="empty">
             <p className="small">
@@ -94,7 +99,62 @@ export default function Today() {
       ) : (
         <RoadmapStages />
       )}
+
+      <section className="section">
+        <h2>Also learning</h2>
+        <p className="small muted" style={{ maxWidth: '60ch' }}>
+          System design and AWS have their own step-by-step roadmaps. Work on them alongside your main plan.
+        </p>
+        <div className="ledger">
+          <SideRoadmap id="sd" />
+          <SideRoadmap id="aws" />
+        </div>
+      </section>
     </div>
+  )
+}
+
+function SideRoadmap({ id }: { id: RoadmapId }) {
+  const r = roadmapById(id)!
+  const done = useStore((s) => s.topics)
+  const topics = roadmapTopics(r)
+  const next = topics.find((t) => !done[t.id]?.done)
+  return <LedgerRow to={`/learn?r=${id}`} title={r.title} meta={r.blurb} next={next?.title} done={topics.filter((t) => done[t.id]?.done).length} total={topics.length} />
+}
+
+/** First-visit explainer. Dismiss it here; bring it back from Settings. */
+function Guide() {
+  const show = useStore((s) => s.settings.showGuide)
+  if (!show) return null
+  return (
+    <section className="guide" aria-labelledby="guide-title">
+      <div className="guide-head">
+        <h2 id="guide-title">New here? How Gradient works</h2>
+        <button className="btn ghost icon" aria-label="Hide this guide" onClick={() => setSettings({ showGuide: false })}>
+          <X size={18} />
+        </button>
+      </div>
+      <ol className="guide-steps">
+        <li>
+          <strong>Pick a plan above.</strong> <em>AI engineering</em> starts from zero and has no deadlines. <em>Eval interview</em> is a dated plan for one specific interview.
+        </li>
+        <li>
+          <strong>Today</strong> shows your next topic and today's tasks. Tap <em>Plan this week</em> to fill your week automatically.
+        </li>
+        <li>
+          <strong>Learn</strong> has four roadmaps: AI engineering, System design, AWS and the eval plan. Open any topic for what to study, links, interview questions and notes.
+        </li>
+        <li>
+          <strong>Week</strong> is your planner: add, move and tick off tasks. <strong>Books</strong> tells you which chapters are worth reading.
+        </li>
+        <li>
+          Your progress is saved on this device only, with no account. Make a backup from <strong>Settings</strong> now and then.
+        </li>
+      </ol>
+      <button className="btn primary" onClick={() => setSettings({ showGuide: false })}>
+        Got it
+      </button>
+    </section>
   )
 }
 
@@ -195,7 +255,7 @@ function RoadmapHero() {
     return (
       <section className="hero">
         <h1>Roadmap complete.</h1>
-        <p className="detail">Every topic is ticked off. Revisit the evals and system design stages before each interview loop.</p>
+        <p className="detail">Every topic is ticked off. Keep going with the System design and AWS roadmaps, and revisit the evals stage before each interview.</p>
       </section>
     )
   }
@@ -226,19 +286,18 @@ function RoadmapHero() {
 }
 
 function RoadmapStages() {
-  const current = useCurrentStage()
   return (
     <section className="section">
       <div className="section-head">
         <h2>Stages</h2>
-        <Link to="/learn" className="small">
-          Search topics
+        <Link to="/learn?r=ai" className="small">
+          Open in Learn
         </Link>
       </div>
       <p className="small muted" style={{ maxWidth: '60ch' }}>
-        Go in order; no dates. Ticking a topic here also ticks it in the eval plan.
+        Go in order, at your own pace. If you already know a topic, skim it and tick it off. Each stage ends with something to build.
       </p>
-      <StageLedger currentId={current?.stage.id} />
+      <StageLedger stages={STAGES} />
     </section>
   )
 }

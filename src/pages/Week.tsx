@@ -61,6 +61,9 @@ export default function Week() {
     <div className="page">
       <header className="page-head">
         <h1>Week</h1>
+        <p className="muted small" style={{ maxWidth: '62ch' }}>
+          Your planner for the week. Fill it from your main plan in one tap, then add, move or delete tasks. Tasks linked to a topic open that topic.
+        </p>
       </header>
 
       <div className="week-bar">

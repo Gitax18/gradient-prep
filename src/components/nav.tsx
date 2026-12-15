@@ -7,19 +7,22 @@ import { setSettings, toggleTopic, useStore, type Track } from '../store'
 import { Check, Tally } from './ui'
 
 export const TRACKS: { id: Track; label: string; hint: string }[] = [
-  { id: 'eval', label: 'Eval interview', hint: 'Dated plan for the AI eval interview, internships and placements' },
-  { id: 'general', label: 'AI engineering', hint: 'Self-paced stages with no deadlines' },
+  { id: 'eval', label: 'Eval interview', hint: 'A dated plan for an AI evaluation engineer interview on 28 Dec, then internships and placements.' },
+  { id: 'general', label: 'AI engineering', hint: 'A self-paced roadmap from zero to AI engineer, with no deadlines. Best if you are starting out.' },
 ]
 
-export function TrackSwitch() {
+export function TrackSwitch({ explain = false }: { explain?: boolean }) {
   const track = useStore((s) => s.settings.track)
   return (
-    <div className="segmented" role="radiogroup" aria-label="Plan">
-      {TRACKS.map((t) => (
-        <button key={t.id} role="radio" aria-checked={track === t.id} title={t.hint} onClick={() => setSettings({ track: t.id })}>
-          {t.label}
-        </button>
-      ))}
+    <div>
+      <div className="segmented" role="radiogroup" aria-label="Plan">
+        {TRACKS.map((t) => (
+          <button key={t.id} role="radio" aria-checked={track === t.id} title={t.hint} onClick={() => setSettings({ track: t.id })}>
+            {t.label}
+          </button>
+        ))}
+      </div>
+      {explain && <p className="tiny muted track-hint">{TRACKS.find((t) => t.id === track)?.hint}</p>}
     </div>
   )
 }

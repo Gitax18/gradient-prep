@@ -1,37 +1,40 @@
 import { Link, useParams } from 'react-router-dom'
 import { PageBar, TopicRow } from '../components/nav'
 import { useStageProgress } from '../components/SubjectWidget'
-import { Tally } from '../components/ui'
-import { STAGES, stageById, stageTopics, type Stage } from '../data/roadmap'
+import { ResourceLink, Tally } from '../components/ui'
+import { roadmapOfStage, stageById, stageTopics, type Roadmap, type Stage } from '../data/roadmap'
 
 export default function StagePage() {
   const { id = '' } = useParams()
   const stage = stageById(id)
-  if (!stage) {
+  const roadmap = roadmapOfStage(id)
+  if (!stage || !roadmap) {
     return (
       <div className="page">
         <PageBar back="/learn" backLabel="Learn" />
-        <h1>That stage does not exist.</h1>
-        <p>Pick one from the Learn tab.</p>
+        <h1>That step does not exist.</h1>
+        <p>Pick a roadmap from the Learn tab.</p>
       </div>
     )
   }
-  return <StageView key={stage.id} stage={stage} />
+  return <StageView key={stage.id} stage={stage} roadmap={roadmap} />
 }
 
-function StageView({ stage }: { stage: Stage }) {
+function StageView({ stage, roadmap }: { stage: Stage; roadmap: Roadmap }) {
   const { done, total, next } = useStageProgress(stage)
-  const i = STAGES.findIndex((s) => s.id === stage.id)
-  const prev = STAGES[i - 1]
-  const after = STAGES[i + 1]
+  const stages = roadmap.stages ?? []
+  const i = stages.findIndex((s) => s.id === stage.id)
+  const prev = stages[i - 1]
+  const after = stages[i + 1]
+  const unit = roadmap.unit
 
   return (
     <div className="page">
-      <PageBar back="/learn" backLabel="Learn" title={`Stage ${i + 1}`} right={<span className="tiny muted">{done}/{total}</span>} />
+      <PageBar back={`/learn?r=${roadmap.id}`} backLabel={roadmap.title} title={`${unit} ${i + 1}`} right={<span className="tiny muted">{done}/{total}</span>} />
 
       <header className="page-head">
         <p className="hero-kicker">
-          Stage {i + 1} of {STAGES.length}
+          {roadmap.title}: {unit.toLowerCase()} {i + 1} of {stages.length}
         </p>
         <h1>{stage.title}</h1>
         <p>{stage.why}</p>
@@ -50,13 +53,9 @@ function StageView({ stage }: { stage: Stage }) {
         )}
       </header>
 
-      <div className="note-box" style={{ borderColor: 'var(--marker)' }}>
-        <strong>Build to finish the stage</strong>
-        <span className="small">{stage.build}</span>
-      </div>
-
-      <section className="section">
+      <section className="section tight">
         <h2>Topics, in order</h2>
+        <p className="small muted">Tick a box when you have learned a topic. Tap a topic to open its resources, questions and notes.</p>
         <div className="topic-list">
           {stageTopics(stage).map((t, n) => (
             <TopicRow key={t.id} topic={t} from={`r-${stage.id}`} index={n + 1} />
@@ -64,10 +63,28 @@ function StageView({ stage }: { stage: Stage }) {
         </div>
       </section>
 
-      <nav className="pager" aria-label="Other stages">
+      <div className="note-box" style={{ borderColor: 'var(--marker)' }}>
+        <strong>Build this to finish the {unit.toLowerCase()}</strong>
+        <span className="small">{stage.build}</span>
+      </div>
+
+      {stage.resources && stage.resources.length > 0 && (
+        <section className="section tight">
+          <h2>Main resources for this {unit.toLowerCase()}</h2>
+          <div className="res-list">
+            {stage.resources.map((r) => (
+              <ResourceLink key={r.url} r={r} />
+            ))}
+          </div>
+        </section>
+      )}
+
+      <nav className="pager" aria-label={`Other ${unit.toLowerCase()}s`}>
         {prev ? (
           <Link to={`/r/${prev.id}`} className="pager-link">
-            <span className="tiny muted">Stage {i}</span>
+            <span className="tiny muted">
+              {unit} {i}
+            </span>
             {prev.title}
           </Link>
         ) : (
@@ -75,7 +92,9 @@ function StageView({ stage }: { stage: Stage }) {
         )}
         {after && (
           <Link to={`/r/${after.id}`} className="pager-link next">
-            <span className="tiny muted">Stage {i + 2}</span>
+            <span className="tiny muted">
+              {unit} {i + 2}
+            </span>
             {after.title}
           </Link>
         )}

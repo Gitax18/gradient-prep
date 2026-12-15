@@ -21,7 +21,7 @@ export interface AppState {
   chapters: Record<string, boolean>
   tasks: Record<string, Task[]>
   filledWeeks: string[]
-  settings: { theme: Theme; dsaDaily: boolean; track: Track }
+  settings: { theme: Theme; dsaDaily: boolean; track: Track; showGuide: boolean }
 }
 
 const KEY = 'gradient-prep:v1'
@@ -34,7 +34,7 @@ export const initialState = (): AppState => ({
   chapters: {},
   tasks: {},
   filledWeeks: [],
-  settings: { theme: 'system', dsaDaily: true, track: 'eval' },
+  settings: { theme: 'system', dsaDaily: true, track: 'eval', showGuide: true },
 })
 
 function load(): AppState {

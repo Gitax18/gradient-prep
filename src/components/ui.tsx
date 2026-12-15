@@ -1,4 +1,4 @@
-import { Check as CheckIcon, FileText, GraduationCap, FolderGit2, Newspaper, PlaySquare, ScrollText, BookOpen } from 'lucide-react'
+import { Check as CheckIcon, FileText, GraduationCap, FolderGit2, Newspaper, PlaySquare, ScrollText, BookOpen, FileDown } from 'lucide-react'
 import { useEffect, useState, type ReactNode } from 'react'
 import type { Resource, ResourceKind } from '../data/types'
 
@@ -45,6 +45,7 @@ const KIND_ICON: Record<ResourceKind, ReactNode> = {
   course: <BookOpen size={14} />,
   repo: <FolderGit2 size={14} />,
   paper: <ScrollText size={14} />,
+  pdf: <FileDown size={14} />,
 }
 
 const KIND_LABEL: Record<ResourceKind, string> = {
@@ -55,6 +56,7 @@ const KIND_LABEL: Record<ResourceKind, string> = {
   course: 'Course',
   repo: 'GitHub',
   paper: 'Book',
+  pdf: 'PDF',
 }
 
 export function ResourceLink({ r, onRemove }: { r: Resource; onRemove?: () => void }) {

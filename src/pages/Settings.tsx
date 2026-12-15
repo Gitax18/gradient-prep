@@ -58,8 +58,8 @@ export default function Settings() {
         <div>
           <div className="setting">
             <div className="grow">
-              <div style={{ fontWeight: 600 }}>Plan</div>
-              <div className="small muted">The eval plan is dated around your interview, internships and placements. The AI engineering roadmap is self-paced. Progress is shared between them.</div>
+              <div style={{ fontWeight: 600 }}>Main plan</div>
+              <div className="small muted">Decides what Today shows and what Plan this week adds. AI engineering is self-paced from zero; Eval interview is a dated plan for one interview. System design and AWS are always in Learn.</div>
             </div>
             <TrackSwitch />
           </div>
@@ -96,6 +96,16 @@ export default function Settings() {
 
           <div className="setting">
             <div className="grow">
+              <div style={{ fontWeight: 600 }}>Getting-started guide</div>
+              <div className="small muted">Shows the short "How Gradient works" card at the top of Today.</div>
+            </div>
+            <button className="btn" onClick={() => { setSettings({ showGuide: true }); toast('The guide is back on Today') }} disabled={settings.showGuide}>
+              {settings.showGuide ? 'Showing' : 'Show guide'}
+            </button>
+          </div>
+
+          <div className="setting">
+            <div className="grow">
               <div style={{ fontWeight: 600 }}>Install the app</div>
               <div className="small muted">
                 {installEvt
@@ -120,7 +130,7 @@ export default function Settings() {
             <div className="grow">
               <div style={{ fontWeight: 600 }}>Backup</div>
               <div className="small muted">
-                {plural(counts.topics, 'topic')} done, {plural(counts.tasks, 'task')}, {plural(counts.notes, 'note')} · {(storageBytes() / 1024).toFixed(1)} KB. Export before clearing browser data or switching devices.
+                {plural(counts.topics, 'topic')} done, {plural(counts.tasks, 'task')}, {plural(counts.notes, 'note')} · {(storageBytes() / 1024).toFixed(1)} KB. Your data lives only in this browser. Export a backup file before clearing browser data, and import it to move to a new phone or laptop.
               </div>
             </div>
             <div className="chips">
@@ -144,9 +154,7 @@ export default function Settings() {
         </button>
       </section>
 
-      <p className="footer-credit">
-        Created by Gitanshu Sankhla · Gradient v1.0 · Resource links checked in Dec 2026
-      </p>
+      <p className="tiny muted">Gradient v1.1 · Resource links checked in Dec 2026</p>
 
       {confirm && (
         <Modal title="Reset everything?" onClose={() => setConfirm(false)}>

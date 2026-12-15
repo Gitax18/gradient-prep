@@ -31,7 +31,7 @@ export default function Books() {
     <div className="page">
       <header className="page-head">
         <h1>Books index</h1>
-        <p className="muted">Which chapters to read, in what order, and what to take from each. Tick a chapter when you finish it.</p>
+        <p className="muted">You don't need to read these books cover to cover. Each chapter is marked by how useful it is, with what to take from it. Filter by priority, and tick a chapter when you finish it.</p>
       </header>
 
       <div className="chips scroll" role="group" aria-label="Choose a book">
@@ -92,6 +92,12 @@ export default function Books() {
                     <>
                       {' '}
                       <Link to={`/s/${subject.id}`}>{subject.short}</Link>
+                    </>
+                  )}
+                  {!subject && c.subject === 'system-design' && (
+                    <>
+                      {' '}
+                      <Link to="/learn?r=sd">System design roadmap</Link>
                     </>
                   )}
                 </p>

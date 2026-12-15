@@ -1,4 +1,5 @@
-import { stageTopics, type Stage } from '../data/roadmap'
+import { stageTopics } from '../data/roadmap'
+import type { Stage } from '../data/types'
 import type { Subject, Topic } from '../data/types'
 import { useStore } from '../store'
 

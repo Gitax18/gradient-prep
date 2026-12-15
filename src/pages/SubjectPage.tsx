@@ -70,6 +70,7 @@ function SubjectView({ subject }: { subject: Subject }) {
 
       <section className="section">
         <h2>Topics</h2>
+        <p className="small muted">Tick a box when you have learned a topic. Tap a topic to open its resources, notes and links.</p>
         <div className="topic-list">
           {topics.map((t) => (
             <TopicRow key={t.id} topic={t} from={`s-${subject.id}`} />

@@ -1,19 +1,35 @@
 import { Search, X } from 'lucide-react'
 import { useMemo, useState } from 'react'
-import { StageLedger, SubjectLedger } from '../components/lists'
-import { TopicRow, TrackSwitch } from '../components/nav'
-import { ALL_INDEXED } from '../data/roadmap'
+import { useSearchParams } from 'react-router-dom'
+import { RoadmapPicker, StageLedger, SubjectLedger } from '../components/lists'
+import { TopicRow } from '../components/nav'
+import { ALL_INDEXED, roadmapById, type RoadmapId } from '../data/roadmap'
 import { todayISO } from '../lib/date'
-import { useCurrentStage } from '../lib/progress'
-import { useStore } from '../store'
+import { setSettings, useStore } from '../store'
 import { currentFocusIds } from './Today'
+
+const HOW: Record<RoadmapId, string> = {
+  eval: 'A dated plan built around one AI evaluation engineer interview (28 Dec), then internships and placements. Subjects marked Now are the ones to work on this week.',
+  ai: 'Start at stage 1 even if you know some Python: skim what you know and tick it off. Each stage ends with a small project to build.',
+  sd: 'Work through the steps in order. Topics include questions people were asked in real interviews; the company is named when the question comes from a public interview report.',
+  aws: 'Learn by building in your own AWS account. Set a billing alert in step 1 before you launch anything.',
+}
 
 export default function Learn() {
   const [q, setQ] = useState('')
+  const [params, setParams] = useSearchParams()
   const track = useStore((s) => s.settings.track)
   const topics = useStore((s) => s.topics)
-  const current = useCurrentStage()
+  const fallback: RoadmapId = track === 'eval' ? 'eval' : 'ai'
+  const roadmap = roadmapById(params.get('r')) ?? roadmapById(fallback)!
   const doneCount = ALL_INDEXED.filter((t) => topics[t.id]?.done).length
+
+  const select = (id: RoadmapId) => {
+    setParams({ r: id }, { replace: true })
+    // The two main plans also drive Today and the Week planner.
+    if (id === 'eval') setSettings({ track: 'eval' })
+    if (id === 'ai') setSettings({ track: 'general' })
+  }
 
   const results = useMemo(() => {
     const needle = q.trim().toLowerCase()
@@ -26,7 +42,8 @@ export default function Learn() {
       <header className="page-head">
         <h1>Learn</h1>
         <p className="muted small">
-          {ALL_INDEXED.length} topics, {doneCount} done. Each topic has picked resources, quick searches on YouTube, Udemy and blogs, your links and notes.
+          Pick a roadmap, then open any topic to see what to learn, picked resources, interview questions, your own links and notes. {ALL_INDEXED.length} topics in all,{' '}
+          {doneCount} done.
         </p>
       </header>
 
@@ -39,7 +56,7 @@ export default function Learn() {
           id="topic-search"
           className="field"
           type="search"
-          placeholder="Search topics, like KV cache"
+          placeholder="Search every roadmap, like KV cache or VPC"
           value={q}
           onChange={(e) => setQ(e.target.value)}
           enterKeyHint="search"
@@ -62,8 +79,14 @@ export default function Learn() {
         </section>
       ) : (
         <>
-          <TrackSwitch />
-          {track === 'eval' ? <SubjectLedger focusIds={currentFocusIds(todayISO())} /> : <StageLedger currentId={current?.stage.id} />}
+          <RoadmapPicker selected={roadmap.id} onSelect={select} />
+          <section className="section">
+            <h2>{roadmap.title}</h2>
+            <p className="small muted" style={{ maxWidth: '66ch' }}>
+              {HOW[roadmap.id]}
+            </p>
+            {roadmap.stages ? <StageLedger stages={roadmap.stages} /> : <SubjectLedger focusIds={currentFocusIds(todayISO())} />}
+          </section>
         </>
       )}
     </div>

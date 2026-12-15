@@ -70,7 +70,7 @@ function Shell() {
         </nav>
         {track === 'general' && stage && (
           <div className="sidebar-foot">
-            <strong>Stage {stage.index + 1}</strong>
+            <strong>AI engineering, stage {stage.index + 1}</strong>
             {stage.stage.title}, {stage.done} of {stage.total} done
           </div>
         )}
@@ -95,6 +95,12 @@ function Shell() {
           <Route path="/settings" element={<Settings />} />
           <Route path="*" element={<Today />} />
         </Routes>
+        <footer className="site-footer">
+          Made by{' '}
+          <a href="https://gitanshu.me" target="_blank" rel="noreferrer">
+            Gitanshu Sankhla
+          </a>
+        </footer>
       </main>
 
       <nav className="tabbar" aria-label="Main">

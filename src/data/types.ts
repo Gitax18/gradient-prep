@@ -1,4 +1,4 @@
-export type ResourceKind = 'youtube' | 'udemy' | 'blog' | 'docs' | 'course' | 'repo' | 'paper'
+export type ResourceKind = 'youtube' | 'udemy' | 'blog' | 'docs' | 'course' | 'repo' | 'paper' | 'pdf'
 
 export interface Resource {
   kind: ResourceKind
@@ -18,6 +18,8 @@ export interface Topic {
   /** Extra search phrase for the auto search links (defaults to title) */
   query?: string
   resources?: Resource[]
+  /** Interview questions to practise; real reports are tagged with where they were asked */
+  questions?: string[]
 }
 
 export interface Subject {
@@ -61,4 +63,19 @@ export interface Book {
   why: string
   note?: string
   chapters: Chapter[]
+}
+
+/** One step of a self-paced roadmap. */
+export interface Stage {
+  id: string
+  title: string
+  why: string
+  topicIds: string[]
+  build: string
+  resources?: Resource[]
+}
+
+/** Shorthand used by the roadmap data files. */
+export function topic(id: string, title: string, detail: string, extra: Partial<Topic> = {}): Topic {
+  return { id, title, detail, ...extra }
 }
