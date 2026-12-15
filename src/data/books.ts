@@ -89,6 +89,7 @@ export const BOOKS: Book[] = [
     authors: 'Silberschatz, Korth, Sudarshan',
     edition: '7th edition, McGraw Hill',
     url: 'https://www.db-book.com/',
+    inDrive: true,
     why: 'Your DBMS course text. For interviews you need SQL fluency (eval roles), indexing, transactions and concurrency (backend roles). Design and normalisation you have already practised in the UMTMS lab.',
     chapters: [
       { id: 'dsc-1', num: '1', title: 'Introduction', priority: 'skim', focus: 'Only if you need a refresher on DBMS architecture.' },
