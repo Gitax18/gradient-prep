@@ -6,10 +6,15 @@ export function Logo({ size = 28 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden="true">
       <rect width="32" height="32" rx="8" fill="var(--accent)" />
-      <rect x="7" y="8" width="3" height="16" rx="1.5" fill="var(--accent-ink)" />
-      <rect x="12.5" y="11" width="3" height="13" rx="1.5" fill="var(--accent-ink)" />
-      <rect x="18" y="15" width="3" height="9" rx="1.5" fill="var(--accent-ink)" />
-      <rect x="23.5" y="19" width="3" height="5" rx="1.5" fill="var(--marker)" />
+      <path
+        d="M23.6 10.2A9 9 0 1 0 25 16.4H19"
+        fill="none"
+        stroke="var(--accent-ink)"
+        strokeWidth="3.3"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <circle cx="16.3" cy="16.4" r="3" fill="var(--marker)" />
     </svg>
   )
 }
