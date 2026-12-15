@@ -39,7 +39,7 @@ Import the repo in Vercel. The framework preset is detected as **Vite** (build `
 ## Editing the roadmap
 
 - Subjects, topics and resources: `src/data/subjects.ts`, `src/data/resources.ts`
-- Self-paced roadmap stages and extra topics: `src/data/roadmap.ts`
+- Roadmap registry: `src/data/roadmap.ts`; each roadmap lives in `src/data/tracks/` (ai, sysdesign, aws, safety)
 - Books and chapter priorities: `src/data/books.ts`
 - Phases, deadlines and weekly plan: `src/data/plan.ts`
 
