@@ -1,9 +1,10 @@
 import { Check as CheckIcon, ChevronLeft, ChevronRight } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
-import { PageBar } from '../components/nav'
+import { HOME, LEARN, PageBar, type Crumb } from '../components/nav'
 import { ResourceLink, SearchLinks, toast } from '../components/ui'
-import { stageById, stageTopics, topicById, type IndexedTopic } from '../data/roadmap'
+import { roadmapById, roadmapOfStage, stageById, stageTopics, topicById, type IndexedTopic } from '../data/roadmap'
+import type { Stage, Subject } from '../data/types'
 import { subjectById } from '../data/subjects'
 import type { Resource, ResourceKind } from '../data/types'
 import { fmtLong, todayISO } from '../lib/date'
@@ -11,8 +12,18 @@ import { addLink, addTask, removeLink, setNote, toggleTopic, useStore } from '..
 
 const EMPTY_LINKS: Resource[] = []
 
-/** Works out which list the topic was opened from, so prev/next and back stay in that list. */
-function useContext(topic: IndexedTopic) {
+function stageTrail(stage: Stage): Crumb[] {
+  const r = roadmapOfStage(stage.id)
+  return [HOME, LEARN, ...(r ? [{ label: r.title, to: `/learn/${r.id}` }] : []), { label: stage.title, to: `/r/${stage.id}` }]
+}
+
+function subjectTrail(subject: Subject): Crumb[] {
+  const evalPlan = roadmapById('eval')!
+  return [HOME, LEARN, { label: evalPlan.title, to: '/learn/eval' }, { label: subject.short, to: `/s/${subject.id}` }]
+}
+
+/** Works out which list the topic was opened from, so prev/next and the breadcrumbs stay in that list. */
+function useContext(topic: IndexedTopic): { from: string; trail: Crumb[]; list: IndexedTopic[] } {
   const [params] = useSearchParams()
   const from = params.get('from') ?? (topic.home.kind === 'subject' ? `s-${topic.home.id}` : `r-${topic.home.id}`)
   const kind = from.slice(0, 1)
@@ -20,21 +31,20 @@ function useContext(topic: IndexedTopic) {
   if (kind === 'r') {
     const stage = stageById(id) ?? (topic.home.kind === 'extra' ? stageById(topic.home.id) : undefined)
     if (stage) {
-      return { from: `r-${stage.id}`, back: `/r/${stage.id}`, label: stage.title, list: stageTopics(stage) }
+      return { from: `r-${stage.id}`, trail: stageTrail(stage), list: stageTopics(stage) }
     }
   }
   const subject = subjectById(kind === 's' ? id : topic.home.id) ?? subjectById(topic.home.id)
   if (subject) {
     return {
       from: `s-${subject.id}`,
-      back: `/s/${subject.id}`,
-      label: subject.short,
+      trail: subjectTrail(subject),
       list: subject.topics.map((t) => topicById(t.id)).filter((t): t is IndexedTopic => !!t),
     }
   }
   const home = topic.home.kind === 'extra' ? stageById(topic.home.id) : undefined
-  if (home) return { from: `r-${home.id}`, back: `/r/${home.id}`, label: home.title, list: stageTopics(home) }
-  return { from, back: '/learn', label: 'Learn', list: [topic] }
+  if (home) return { from: `r-${home.id}`, trail: stageTrail(home), list: stageTopics(home) }
+  return { from, trail: [HOME, LEARN], list: [topic] }
 }
 
 export default function TopicPage() {
@@ -43,7 +53,7 @@ export default function TopicPage() {
   if (!topic) {
     return (
       <div className="page">
-        <PageBar back="/learn" backLabel="Learn" />
+        <PageBar crumbs={[HOME, LEARN, { label: 'Not found' }]} />
         <h1>That topic does not exist.</h1>
         <p>Search for it in the Learn tab.</p>
       </div>
@@ -64,7 +74,7 @@ function TopicView({ topic }: { topic: IndexedTopic }) {
 
   return (
     <div className="page topic-page">
-      <PageBar back={ctx.back} backLabel={ctx.label} right={pos >= 0 ? <span className="tiny muted">{pos + 1} of {ctx.list.length}</span> : undefined} />
+      <PageBar crumbs={[...ctx.trail, { label: topic.title }]} right={pos >= 0 ? <span className="tiny muted">{pos + 1} of {ctx.list.length}</span> : undefined} />
 
       <header className="page-head">
         {topic.date && <p className="hero-kicker">{fmtLong(topic.date)}</p>}

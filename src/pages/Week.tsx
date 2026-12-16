@@ -1,4 +1,5 @@
 import { CalendarPlus, ChevronLeft, ChevronRight } from 'lucide-react'
+import { HOME, PageBar } from '../components/nav'
 import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { fmtMinutes, TaskList } from '../components/TaskList'
@@ -61,6 +62,7 @@ export default function Week() {
 
   return (
     <div className="page">
+      <PageBar crumbs={[HOME, { label: 'Week' }]} />
       <header className="page-head">
         <h1>Week</h1>
         <p className="muted small" style={{ maxWidth: '62ch' }}>

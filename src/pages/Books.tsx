@@ -1,4 +1,5 @@
 import { BookOpen, ExternalLink } from 'lucide-react'
+import { HOME, PageBar } from '../components/nav'
 import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { Check, Tally } from '../components/ui'
@@ -29,17 +30,27 @@ export default function Books() {
 
   return (
     <div className="page">
+      <PageBar crumbs={[HOME, { label: 'Books', to: '/books' }, { label: book.title }]} />
       <header className="page-head">
         <h1>Books index</h1>
-        <p className="muted">You don't need to read these books cover to cover. Each chapter is marked by how useful it is, with what to take from it. Filter by priority, and tick a chapter when you finish it.</p>
+        <p className="muted">You don't need to read these books cover to cover. Pick a book below: each chapter is marked by how useful it is, with what to take from it. Filter by priority, and tick a chapter when you finish it.</p>
       </header>
 
-      <div className="chips scroll" role="group" aria-label="Choose a book">
-        {BOOKS.map((b) => (
-          <button key={b.id} className="chip" aria-pressed={b.id === book.id} onClick={() => setParams({ book: b.id })}>
-            {b.title}
-          </button>
-        ))}
+      <div className="book-picker">
+        <label htmlFor="book-select" className="small muted">
+          Book
+        </label>
+        <select id="book-select" className="field book-select" value={book.id} onChange={(e) => setParams({ book: e.target.value })}>
+          {BOOKS.map((b) => {
+            const worth = b.chapters.filter((c) => c.priority !== 'skip')
+            const doneN = worth.filter((c) => read[c.id]).length
+            return (
+              <option key={b.id} value={b.id}>
+                {b.title} ({doneN}/{worth.length} read)
+              </option>
+            )
+          })}
+        </select>
       </div>
 
       <section className="book-head">
@@ -97,7 +108,7 @@ export default function Books() {
                   {!subject && c.subject === 'system-design' && (
                     <>
                       {' '}
-                      <Link to="/learn?r=sd">System design roadmap</Link>
+                      <Link to="/learn/sd">System design roadmap</Link>
                     </>
                   )}
                 </p>

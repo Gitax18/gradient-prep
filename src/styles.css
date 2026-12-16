@@ -1286,9 +1286,9 @@ select.field {
   top: 0;
   z-index: 15;
   display: grid;
-  grid-template-columns: 1fr auto 1fr;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
-  gap: 8px;
+  gap: 4px;
   min-height: 52px;
   margin: -20px -18px -16px;
   padding: env(safe-area-inset-top) 10px 0;
@@ -1929,3 +1929,82 @@ select.field {
 }
 .tally-meter.lg { width: 140px; height: 10px; }
 .tally-meter > span { display: block; height: 100%; background: var(--accent); border-radius: inherit; }
+
+/* breadcrumbs */
+.pagebar-up {
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  color: var(--accent);
+}
+.pagebar-up:hover { background: var(--surface-2); }
+.pagebar-up-spacer { width: 6px; }
+.crumbs {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin: 0;
+  padding: 0 4px;
+  list-style: none;
+  overflow-x: auto;
+  scrollbar-width: none;
+  white-space: nowrap;
+  min-width: 0;
+  font-size: 14px;
+}
+.crumbs::-webkit-scrollbar { display: none; }
+.crumbs li {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  flex: 0 0 auto;
+}
+.crumbs a {
+  display: inline-block;
+  max-width: 22ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding: 10px 2px;
+  color: var(--muted);
+  text-decoration: none;
+}
+.crumbs a:hover { color: var(--accent); text-decoration: underline; }
+.crumbs li.current span {
+  display: inline-block;
+  max-width: 34ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding: 10px 2px;
+  font-weight: 650;
+  color: var(--ink);
+}
+.crumb-sep { color: var(--muted); opacity: 0.6; flex: 0 0 auto; }
+@media (max-width: 600px) {
+  .crumbs a { max-width: 14ch; }
+  .crumbs li.current span { max-width: 26ch; }
+}
+.roadmap-card { text-decoration: none; }
+.roadmap-card.is-main { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.roadmap-card.is-main .roadmap-meter span { background: var(--marker); }
+.roadmap-title { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+
+/* books dropdown */
+.book-picker { display: grid; gap: 6px; max-width: 560px; margin: 18px 0 4px; }
+.book-select {
+  appearance: none;
+  -webkit-appearance: none;
+  min-height: 48px;
+  padding-right: 40px;
+  font-size: 16px;
+  font-weight: 600;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  cursor: pointer;
+}
+.book-picker { grid-template-columns: minmax(0, 1fr); }
+.book-select { width: 100%; min-width: 0; max-width: 100%; text-overflow: ellipsis; white-space: nowrap; overflow: hidden; }
+/* soft edges on a scrolled breadcrumb trail */
+.crumbs.clip-start { -webkit-mask-image: linear-gradient(to right, transparent 0, #000 22px); mask-image: linear-gradient(to right, transparent 0, #000 22px); }

@@ -1,5 +1,5 @@
 import { Link, useParams } from 'react-router-dom'
-import { PageBar, TopicRow } from '../components/nav'
+import { HOME, LEARN, PageBar, TopicRow } from '../components/nav'
 import { useSubjectProgress } from '../components/SubjectWidget'
 import { ResourceLink, Tally } from '../components/ui'
 import { topicById, type IndexedTopic } from '../data/roadmap'
@@ -12,7 +12,7 @@ export default function SubjectPage() {
   if (!subject) {
     return (
       <div className="page">
-        <PageBar back="/learn" backLabel="Learn" />
+        <PageBar crumbs={[HOME, LEARN, { label: 'Not found' }]} />
         <h1>That subject does not exist.</h1>
         <p>Pick one from the Learn tab.</p>
       </div>
@@ -30,7 +30,10 @@ function SubjectView({ subject }: { subject: Subject }) {
 
   return (
     <div className="page">
-      <PageBar back="/learn" backLabel="Learn" title={subject.short} right={<span className="tiny muted">{done}/{total}</span>} />
+      <PageBar
+        crumbs={[HOME, LEARN, { label: 'AI eval interview', to: '/learn/eval' }, { label: subject.short }]}
+        right={<span className="tiny muted">{done}/{total}</span>}
+      />
 
       <header className="page-head">
         <p className="hero-kicker">{subject.when}</p>

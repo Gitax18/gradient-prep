@@ -2,7 +2,7 @@ import { CalendarPlus } from 'lucide-react'
 import { useEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { StageLedger, SubjectLedger } from '../components/lists'
-import { TrackSwitch } from '../components/nav'
+import { PageBar, TrackSwitch } from '../components/nav'
 import { X } from 'lucide-react'
 import { TaskList } from '../components/TaskList'
 import { Check, Tally, toast } from '../components/ui'
@@ -32,6 +32,7 @@ export default function Today() {
 
   return (
     <div className="page">
+      <PageBar crumbs={[{ label: 'Today' }]} />
       <div className="today-top">
         <p className="eyebrow">{fmtLong(today)}</p>
         <TrackSwitch explain />
@@ -104,7 +105,7 @@ export default function Today() {
         <section className="section">
           <div className="section-head">
             <h2>Sprint days</h2>
-            <Link to="/learn?r=safety" className="small">
+            <Link to="/learn/safety" className="small">
               Open in Learn
             </Link>
           </div>
@@ -182,7 +183,7 @@ function SideRoadmap({ id }: { id: RoadmapId }) {
   const done = useStore((s) => s.topics)
   const topics = roadmapTopics(r)
   const next = topics.find((t) => !done[t.id]?.done)
-  return <LedgerRow to={`/learn?r=${id}`} title={r.title} meta={r.blurb} next={next?.title} done={topics.filter((t) => done[t.id]?.done).length} total={topics.length} />
+  return <LedgerRow to={`/learn/${id}`} title={r.title} meta={r.blurb} next={next?.title} done={topics.filter((t) => done[t.id]?.done).length} total={topics.length} />
 }
 
 /** First-visit explainer. Dismiss it here; bring it back from Settings. */
@@ -353,7 +354,7 @@ function RoadmapStages() {
     <section className="section">
       <div className="section-head">
         <h2>Stages</h2>
-        <Link to="/learn?r=ai" className="small">
+        <Link to="/learn/ai" className="small">
           Open in Learn
         </Link>
       </div>

@@ -1,6 +1,6 @@
 import { Download, Upload } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
-import { TrackSwitch } from '../components/nav'
+import { HOME, PageBar, TrackSwitch } from '../components/nav'
 import { Modal, toast } from '../components/ui'
 import { exportData, importData, resetEverything, setSettings, storageBytes, useStore, type Theme } from '../store'
 
@@ -49,6 +49,7 @@ export default function Settings() {
 
   return (
     <div className="page">
+      <PageBar crumbs={[HOME, { label: 'Settings' }]} />
       <header className="page-head">
         <h1>Settings</h1>
         <p className="muted">Everything is stored in this browser only. Nothing is sent to a server.</p>

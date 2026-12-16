@@ -1,5 +1,5 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react'
-import type { ReactNode } from 'react'
+import { useEffect, useRef, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import type { IndexedTopic } from '../data/roadmap'
 import { fmtDay } from '../lib/date'
@@ -29,20 +29,51 @@ export function TrackSwitch({ explain = false }: { explain?: boolean }) {
 }
 
 /** Sticky bar at the top of inner pages: where you came from, and where you are. */
-export function PageBar({ back, backLabel, title, right }: { back?: string; backLabel?: string; title?: string; right?: ReactNode }) {
+export type Crumb = { label: string; to?: string }
+
+/** The first crumb on every screen. */
+export const HOME: Crumb = { label: 'Today', to: '/' }
+export const LEARN: Crumb = { label: 'Learn', to: '/learn' }
+
+/**
+ * Sticky top bar with a breadcrumb trail. On phones the trail scrolls sideways and
+ * starts scrolled to the end, and a back arrow goes up one level.
+ */
+export function PageBar({ crumbs, right }: { crumbs: Crumb[]; right?: ReactNode }) {
+  const trail = useRef<HTMLOListElement>(null)
+  const parent = crumbs.length > 1 ? crumbs[crumbs.length - 2] : undefined
+  const key = crumbs.map((c) => c.label).join('/')
+  useEffect(() => {
+    const el = trail.current
+    if (!el) return
+    el.scrollLeft = el.scrollWidth
+    const mark = () => el.classList.toggle('clip-start', el.scrollLeft > 2)
+    mark()
+    el.addEventListener('scroll', mark, { passive: true })
+    return () => el.removeEventListener('scroll', mark)
+  }, [key])
   return (
-    <div className="pagebar">
-      {back ? (
-        <Link to={back} className="pagebar-back" aria-label={`Back to ${backLabel ?? 'previous page'}`}>
+    <nav className="pagebar" aria-label="Breadcrumb">
+      {parent?.to ? (
+        <Link to={parent.to} className="pagebar-up" aria-label={`Back to ${parent.label}`}>
           <ChevronLeft size={20} />
-          <span>{backLabel}</span>
         </Link>
       ) : (
-        <span />
+        <span className="pagebar-up-spacer" />
       )}
-      {title && <span className="pagebar-title">{title}</span>}
+      <ol className="crumbs" ref={trail}>
+        {crumbs.map((c, i) => {
+          const last = i === crumbs.length - 1
+          return (
+            <li key={`${c.label}-${i}`} className={last ? 'current' : undefined}>
+              {!last && c.to ? <Link to={c.to}>{c.label}</Link> : <span aria-current={last ? 'page' : undefined}>{c.label}</span>}
+              {!last && <ChevronRight size={14} className="crumb-sep" aria-hidden="true" />}
+            </li>
+          )
+        })}
+      </ol>
       <span className="pagebar-right">{right}</span>
-    </div>
+    </nav>
   )
 }
 

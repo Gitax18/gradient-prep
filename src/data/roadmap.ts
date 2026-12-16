@@ -17,16 +17,57 @@ export interface Roadmap {
   blurb: string
   /** What a step is called on this roadmap */
   unit: 'Subject' | 'Stage' | 'Step' | 'Day'
+  /** How to use this roadmap, shown at the top of its screen */
+  how: string
+  /** The roadmaps that can drive Today and the Week planner */
+  track?: 'general' | 'eval' | 'safety'
   /** Self-paced roadmaps have stages; the eval plan uses dated subjects instead */
   stages?: Stage[]
 }
 
 export const ROADMAPS: Roadmap[] = [
-  { id: 'ai', title: 'AI engineering', blurb: 'From zero to AI engineer, at your own pace', unit: 'Stage', stages: AI_STAGES },
-  { id: 'sd', title: 'System design', blurb: 'From networking basics to designing ChatGPT', unit: 'Step', stages: SD_STAGES },
-  { id: 'aws', title: 'AWS', blurb: 'From a safe account to certified and deployed', unit: 'Step', stages: AWS_STAGES },
-  { id: 'eval', title: 'AI eval interview', blurb: 'Dated sprint for an AI evaluation engineer interview on 28 Dec', unit: 'Subject' },
-  { id: 'safety', title: 'AI safety interview', blurb: '12-day sprint for an AI safety engineer interview on 28 Dec', unit: 'Day', stages: SAFETY_STAGES },
+  {
+    id: 'ai',
+    title: 'AI engineering',
+    blurb: 'From zero to AI engineer, at your own pace',
+    how: 'Start at stage 1 even if you know some Python: skim what you know and tick it off. Each stage ends with a small project to build.',
+    unit: 'Stage',
+    track: 'general',
+    stages: AI_STAGES,
+  },
+  {
+    id: 'sd',
+    title: 'System design',
+    blurb: 'From networking basics to designing ChatGPT',
+    how: 'Work through the steps in order. Topics include interview questions; the company is named when a question comes from a public interview report.',
+    unit: 'Step',
+    stages: SD_STAGES,
+  },
+  {
+    id: 'aws',
+    title: 'AWS',
+    blurb: 'From a safe account to certified and deployed',
+    how: 'Learn by building in your own AWS account. Set a billing alert in step 1 before you launch anything.',
+    unit: 'Step',
+    stages: AWS_STAGES,
+  },
+  {
+    id: 'eval',
+    title: 'AI eval interview',
+    blurb: 'Dated sprint for an AI evaluation engineer interview on 28 Dec',
+    how: 'A dated plan built around one AI evaluation engineer interview (28 Dec), then internships and placements. Subjects marked Now are the ones to work on this week.',
+    unit: 'Subject',
+    track: 'eval',
+  },
+  {
+    id: 'safety',
+    title: 'AI safety interview',
+    blurb: '12-day sprint for an AI safety engineer interview on 28 Dec',
+    how: 'Twelve days, one per day, built from an AI safety engineer job description, with the interview on 28 Dec. You attack and defend one small app all sprint. Plan for about 6–7 hours a day.',
+    unit: 'Day',
+    track: 'safety',
+    stages: SAFETY_STAGES,
+  },
 ]
 
 /** "Stage 3", "Step 3", "Day 3"; extra stages after a sprint have no number. */

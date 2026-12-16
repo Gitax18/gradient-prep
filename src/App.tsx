@@ -8,6 +8,7 @@ import Books from './pages/Books'
 import Settings from './pages/Settings'
 import SubjectPage from './pages/SubjectPage'
 import Learn from './pages/Subjects'
+import RoadmapPage from './pages/RoadmapPage'
 import StagePage from './pages/StagePage'
 import TopicPage from './pages/TopicPage'
 import Today from './pages/Today'
@@ -92,6 +93,7 @@ function Shell() {
         <Routes>
           <Route path="/" element={<Today />} />
           <Route path="/learn" element={<Learn />} />
+          <Route path="/learn/:id" element={<RoadmapPage />} />
           <Route path="/subjects" element={<Navigate to="/learn" replace />} />
           <Route path="/s/:id" element={<SubjectPage />} />
           <Route path="/r/:id" element={<StagePage />} />

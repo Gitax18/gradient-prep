@@ -1,7 +1,8 @@
-import { ROADMAPS, roadmapTopics, type Roadmap, type RoadmapId, type Stage } from '../data/roadmap'
+import { ROADMAPS, roadmapTopics, type Roadmap, type Stage } from '../data/roadmap'
 import { fmtDay, todayISO } from '../lib/date'
 import { SUBJECTS } from '../data/subjects'
 import type { Subject } from '../data/types'
+import { Link } from 'react-router-dom'
 import { useStore } from '../store'
 import { LedgerRow } from './nav'
 import { useStageProgress, useSubjectProgress } from './SubjectWidget'
@@ -75,31 +76,40 @@ function useRoadmapProgress(r: Roadmap) {
   return { done: topics.filter((t) => done[t.id]?.done).length, total: topics.length }
 }
 
-function RoadmapCard({ r, selected, onSelect }: { r: Roadmap; selected: boolean; onSelect: (id: RoadmapId) => void }) {
+function RoadmapCard({ r }: { r: Roadmap }) {
   const { done, total } = useRoadmapProgress(r)
+  const track = useStore((s) => s.settings.track)
+  const isMain = r.track === track
   const pct = total ? Math.round((done / total) * 100) : 0
   const count = r.unit === 'Day' ? `${r.stages!.filter((s) => s.date).length} days` : r.stages ? `${r.stages.length} ${r.unit.toLowerCase()}s` : `${SUBJECTS.length} subjects`
   return (
-    <button className="roadmap-card" aria-pressed={selected} onClick={() => onSelect(r.id)}>
-      <span className="roadmap-title">{r.title}</span>
+    <Link to={`/learn/${r.id}`} className={`roadmap-card${isMain ? ' is-main' : ''}`}>
+      <span className="roadmap-title">
+        {r.title}
+        {isMain && <span className="flag">Your plan</span>}
+      </span>
       <span className="roadmap-blurb">{r.blurb}</span>
       <span className="roadmap-meter" aria-hidden="true">
         <span style={{ width: `${pct}%` }} />
       </span>
       <span className="roadmap-count">
-        {count} · {done}/{total} topics
+        {count}, {done}/{total} topics done
       </span>
-    </button>
+    </Link>
   )
 }
 
-/** The four roadmaps as selectable widgets. */
-export function RoadmapPicker({ selected, onSelect }: { selected: RoadmapId; onSelect: (id: RoadmapId) => void }) {
+/** The roadmaps as widgets; each opens its own screen. */
+export function RoadmapCards() {
   return (
-    <div className="roadmap-grid" role="group" aria-label="Choose a roadmap">
+    <div className="roadmap-grid">
       {ROADMAPS.map((r) => (
-        <RoadmapCard key={r.id} r={r} selected={r.id === selected} onSelect={onSelect} />
+        <RoadmapCard key={r.id} r={r} />
       ))}
     </div>
   )
+}
+
+export function useRoadmapProgressOf(r: Roadmap) {
+  return useRoadmapProgress(r)
 }

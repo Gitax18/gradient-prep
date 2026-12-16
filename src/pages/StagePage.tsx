@@ -1,5 +1,5 @@
 import { Link, useParams } from 'react-router-dom'
-import { PageBar, TopicRow } from '../components/nav'
+import { HOME, LEARN, PageBar, TopicRow } from '../components/nav'
 import { useStageProgress } from '../components/SubjectWidget'
 import { ResourceLink, Tally } from '../components/ui'
 import { roadmapOfStage, stageById, stageLabel, stageTopics, type Roadmap, type Stage } from '../data/roadmap'
@@ -12,7 +12,7 @@ export default function StagePage() {
   if (!stage || !roadmap) {
     return (
       <div className="page">
-        <PageBar back="/learn" backLabel="Learn" />
+        <PageBar crumbs={[HOME, LEARN, { label: 'Not found' }]} />
         <h1>That step does not exist.</h1>
         <p>Pick a roadmap from the Learn tab.</p>
       </div>
@@ -28,12 +28,14 @@ function StageView({ stage, roadmap }: { stage: Stage; roadmap: Roadmap }) {
   const prev = stages[i - 1]
   const after = stages[i + 1]
   const unit = roadmap.unit
-  const label = stageLabel(roadmap, i, stage)
   const dated = stages.filter((s) => s.date).length
 
   return (
     <div className="page">
-      <PageBar back={`/learn?r=${roadmap.id}`} backLabel={roadmap.title} title={label} right={<span className="tiny muted">{done}/{total}</span>} />
+      <PageBar
+        crumbs={[HOME, LEARN, { label: roadmap.title, to: `/learn/${roadmap.id}` }, { label: stage.title }]}
+        right={<span className="tiny muted">{done}/{total}</span>}
+      />
 
       <header className="page-head">
         <p className="hero-kicker">

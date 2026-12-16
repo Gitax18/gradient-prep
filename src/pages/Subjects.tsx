@@ -1,37 +1,17 @@
 import { Search, X } from 'lucide-react'
 import { useMemo, useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
-import { RoadmapPicker, StageLedger, SubjectLedger } from '../components/lists'
-import { TopicRow } from '../components/nav'
-import { ALL_INDEXED, roadmapById, type RoadmapId } from '../data/roadmap'
-import { todayISO } from '../lib/date'
-import { setSettings, useStore } from '../store'
-import { currentFocusIds } from './Today'
+import { Navigate, useSearchParams } from 'react-router-dom'
+import { RoadmapCards } from '../components/lists'
+import { HOME, PageBar, TopicRow } from '../components/nav'
+import { ALL_INDEXED, roadmapById } from '../data/roadmap'
+import { useStore } from '../store'
 
-const HOW: Record<RoadmapId, string> = {
-  eval: 'A dated plan built around one AI evaluation engineer interview (28 Dec), then internships and placements. Subjects marked Now are the ones to work on this week.',
-  safety: 'Twelve days, one stage per day, built from an AI safety engineer job description, with the interview on 28 Dec. You attack and defend one small app all sprint. Plan for about 6–7 hours a day.',
-  ai: 'Start at stage 1 even if you know some Python: skim what you know and tick it off. Each stage ends with a small project to build.',
-  sd: 'Work through the steps in order. Topics include questions people were asked in real interviews; the company is named when the question comes from a public interview report.',
-  aws: 'Learn by building in your own AWS account. Set a billing alert in step 1 before you launch anything.',
-}
-
+/** Learn hub: search everything, or open one roadmap. */
 export default function Learn() {
   const [q, setQ] = useState('')
-  const [params, setParams] = useSearchParams()
-  const track = useStore((s) => s.settings.track)
+  const [params] = useSearchParams()
   const topics = useStore((s) => s.topics)
-  const fallback: RoadmapId = track === 'eval' ? 'eval' : track === 'safety' ? 'safety' : 'ai'
-  const roadmap = roadmapById(params.get('r')) ?? roadmapById(fallback)!
   const doneCount = ALL_INDEXED.filter((t) => topics[t.id]?.done).length
-
-  const select = (id: RoadmapId) => {
-    setParams({ r: id }, { replace: true })
-    // The two main plans also drive Today and the Week planner.
-    if (id === 'eval') setSettings({ track: 'eval' })
-    if (id === 'ai') setSettings({ track: 'general' })
-    if (id === 'safety') setSettings({ track: 'safety' })
-  }
 
   const results = useMemo(() => {
     const needle = q.trim().toLowerCase()
@@ -39,13 +19,18 @@ export default function Learn() {
     return ALL_INDEXED.filter((t) => `${t.title} ${t.detail} ${t.home.label}`.toLowerCase().includes(needle)).slice(0, 40)
   }, [q])
 
+  // Old links used /learn?r=sd
+  const legacy = roadmapById(params.get('r'))
+  if (legacy) return <Navigate to={`/learn/${legacy.id}`} replace />
+
   return (
     <div className="page">
+      <PageBar crumbs={[HOME, { label: 'Learn' }]} />
       <header className="page-head">
         <h1>Learn</h1>
-        <p className="muted small">
-          Pick a roadmap, then open any topic to see what to learn, picked resources, interview questions, your own links and notes. {ALL_INDEXED.length} topics in all,{' '}
-          {doneCount} done.
+        <p className="muted small" style={{ maxWidth: '62ch' }}>
+          Open a roadmap to see its steps in order. Every topic has what to learn, picked resources, interview questions, and space for your own links and notes.{' '}
+          {doneCount} of {ALL_INDEXED.length} topics done.
         </p>
       </header>
 
@@ -80,16 +65,11 @@ export default function Learn() {
           </div>
         </section>
       ) : (
-        <>
-          <RoadmapPicker selected={roadmap.id} onSelect={select} />
-          <section className="section">
-            <h2>{roadmap.title}</h2>
-            <p className="small muted" style={{ maxWidth: '66ch' }}>
-              {HOW[roadmap.id]}
-            </p>
-            {roadmap.stages ? <StageLedger stages={roadmap.stages} /> : <SubjectLedger focusIds={currentFocusIds(todayISO())} />}
-          </section>
-        </>
+        <section className="section">
+          <h2>Roadmaps</h2>
+          <p className="small muted section-hint">Your plan is the one Today and the Week planner follow. Change it on Today or in Settings.</p>
+          <RoadmapCards />
+        </section>
       )}
     </div>
   )
